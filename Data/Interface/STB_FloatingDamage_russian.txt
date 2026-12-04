@@ -1,0 +1,225 @@
+# UTF-8. English source key, TAB, translation.
+Font	Шрифт
+Enemy placement	Расположение по врагу
+Player placement	Расположение по игроку
+Whose numbers to show	Чьи числа показывать
+Damage and healing types	Виды урона и лечения
+Icons and outlines	Иконки и обводка
+Critical hits	Критические удары
+Power attacks	Силовые атаки
+Headshot integration	Интеграция попаданий в голову
+Rise	Подъем
+Stay in place	На месте
+Accelerate upward	Вверх с ускорением
+Arc	По дуге
+Fall	Падение
+Same as other actors	Как у остальных персонажей
+Hit position	Точка попадания
+Body	Тело
+Head	Голова
+Feet	Ноги
+Use damage type	По настройке вида урона
+Top	Сверху
+Bottom	Снизу
+Center	По центру
+Left	Слева
+Right	Справа
+Below	Под числом
+Enable floating numbers	Показывать всплывающие числа
+HUD font	Шрифт чисел
+Number size	Размер чисел
+Number opacity	Непрозрачность чисел
+Time on screen (seconds)	Время на экране (с)
+Motion	Движение
+Motion on enemy	Движение чисел по врагу
+Motion on player	Движение чисел по игроку
+Travel distance	Дальность движения
+Horizontal spread	Разброс по горизонтали
+Starting size multiplier	Множитель начального размера
+Shrink to normal size (seconds)	Время уменьшения до обычного размера (с)
+Anchor override	Переопределение точки привязки
+Horizontal offset (+ right)	Смещение по горизонтали (+ вправо)
+Vertical offset (+ up)	Смещение по вертикали (+ вверх)
+World height offset (game units)	Смещение по высоте в мире (игровые ед.)
+Fallback body height (fraction of actor height)	Высота привязки к телу, если точка неизвестна (доля роста)
+Follow the moving target	Следовать за движущейся целью
+Tracking smoothing (0 = off)	Сглаживание слежения (0 = выкл.)
+Shrink distant numbers	Уменьшать числа вдали
+Full size within (game units)	Обычный размер до расстояния (игровые ед.)
+Smallest distance multiplier	Минимальный множитель размера вдали
+Player size multiplier	Множитель размера чисел на игроке
+Anchor point	Точка привязки
+Use a fixed screen position in first person	Фиксированная позиция на экране в виде от первого лица
+Screen X	Координата X
+Screen Y	Координата Y
+Damage	Урон
+Damage dealt by the player	Урон, нанесенный игроком
+Damage taken by the player	Урон, полученный игроком
+Include self-inflicted damage	Учитывать урон игрока по себе
+Followers and player summons	Спутники и призванные игроком существа
+Other NPCs fighting each other	Бои между прочими персонажами
+Minimum damage to display	Минимальный отображаемый урон
+Use a distinct color for damage to player or allies	Отдельный цвет урона по игроку и союзникам
+Incoming damage color	Цвет входящего урона
+Healing	Лечение
+Healing on player	Лечение игрока
+Healing on followers	Лечение спутников
+Healing on other actors	Лечение других персонажей
+Minimum healing to display	Минимальное отображаемое лечение
+Range and repeated effects	Дальность и периодические эффекты
+Maximum range (game units, 0 = unlimited)	Максимальная дальность (игровые ед., 0 = без ограничения)
+Numbers per second for ongoing effects	Чисел в секунду для периодических эффектов
+Show the first ongoing tick after 0.2 seconds	Показать первое число периодического эффекта через 0,2 с
+An ongoing spell or poison adds its ticks together. Lower the rate to show fewer, larger numbers.	У длительного заклинания или яда отдельные срабатывания суммируются. Уменьшите частоту, чтобы реже видеть более крупные числа.
+Show this type	Показывать этот вид
+Number color	Цвет чисел
+Size multiplier	Множитель размера
+Type icon	Значок типа
+Icon size relative to digits	Размер иконки относительно цифр
+Tint the icon	Перекрашивать иконку
+Icon tint	Цвет иконки
+Group hits from one source (seconds)	Объединять попадания одного источника за период (с)
+Zero shows each hit immediately. Ongoing effects use the tick rate under Whose numbers to show.	При значении 0 каждое попадание отображается сразу. Частота обновления для периодических эффектов задается в разделе «Чьи числа показывать».
+Target anchor	Точка привязки на цели
+Show type icons on other actors	Показывать иконки вида на других персонажах
+Show type icons on player	Показывать иконки вида на игроке
+Type icon side	Сторона иконки вида
+Type icon alignment	Выравнивание иконки вида
+Icon horizontal offset (+ right)	Смещение иконки по горизонтали (+ вправо)
+Icon vertical offset (+ up)	Смещение иконки по вертикали (+ вверх)
+Icon opacity	Непрозрачность иконок
+Tint type icons with the final number color	Окрашивать иконки вида в итоговый цвет числа
+Contrast	Контрастность
+Outline text	Обводка текста
+Text outline width	Ширина обводки текста
+Text outline strength	Интенсивность обводки текста
+Outline icons	Обводка иконок
+Icon outline width	Ширина обводки иконок
+Icon outline strength	Интенсивность обводки иконок
+Show critical label	Показывать метку критического удара
+Use number color for label	Окрашивать метку в цвет числа
+Critical label color	Цвет метки критического удара
+Critical label size	Размер метки критического удара
+Critical label opacity	Непрозрачность метки критического удара
+Label horizontal offset (+ right)	Смещение метки по горизонтали (+ вправо)
+Label vertical offset (+ up)	Смещение метки по вертикали (+ вверх)
+Critical number size multiplier	Множитель размера чисел критического урона
+Critical starting size	Начальный размер чисел критического урона
+Use a distinct number color for criticals	Отдельный цвет чисел критического урона
+Critical number color	Цвет чисел критического урона
+Power attack size multiplier	Множитель размера чисел урона силовой атаки
+Power attack starting size	Начальный размер чисел урона силовой атаки
+Use a distinct number color for power attacks	Отдельный цвет чисел урона силовой атаки
+Power attack color	Цвет чисел урона силовой атаки
+Place tags beside the number instead of below	Размещать метки сбоку от числа, а не под ним
+Place side tags on the left	Размещать боковые метки слева
+Side tag alignment	Выравнивание боковых меток
+These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.	Эти настройки меняют положение меток блока и скрытной атаки, если они включены. У меток попадания в голову свои настройки положения.
+block	Блок
+Show block tag	Показывать метку блока
+block tag icon (none = text)	Иконка метки блока (если нет, то текст)
+Tint block tag icon	Перекрашивать иконку метки блока
+block tag icon tint	Цвет иконки метки блока
+block tag text	Текст метки блока
+block text color	Цвет текста метки блока
+block tag size	Размер метки блока
+block number size	Размер чисел при блоке
+Recolor block numbers	Перекрашивать числа при блоке
+block number color	Цвет чисел при блоке
+Recolor the damage type icon on block	Перекрашивать иконку вида урона при блоке
+block damage icon color	Цвет иконки вида урона при блоке
+sneak	Скрытная атака
+Show sneak tag	Показывать метку скрытной атаки
+sneak tag icon (none = text)	Иконка метки скрытной атаки (если нет, то текст)
+Tint sneak tag icon	Перекрашивать иконку метки скрытной атаки
+sneak tag icon tint	Цвет иконки метки скрытной атаки
+sneak tag text	Текст метки скрытной атаки
+sneak text color	Цвет текста метки скрытной атаки
+sneak tag size	Размер метки скрытной атаки
+sneak number size	Размер чисел скрытной атаки
+Recolor sneak numbers	Перекрашивать числа скрытной атаки
+sneak number color	Цвет чисел скрытной атаки
+Recolor the damage type icon on sneak	Перекрашивать иконку вида урона при скрытной атаке
+sneak damage icon color	Цвет иконки вида урона при скрытной атаке
+These controls style hit-location messages from Archery Locational Damage. They do not add headshot detection to vanilla Skyrim.	Эти настройки меняют оформление сообщений о месте попадания от Archery Locational Damage. Они не добавляют распознавание попаданий в голову в базовую игру Skyrim.
+Show hit-location tags	Показывать метки места попадания
+Headshot icon (none = text)	Иконка попадания в голову (если нет, то текст)
+Tint the tag icon	Перекрашивать иконку метки
+Tag icon tint	Цвет иконки метки
+Tag icon size	Размер иконки метки
+Tag text (empty = supplied message)	Текст метки (пусто = сообщение мода)
+Override supplied text color	Заменить цвет текста сообщения
+Tag text color	Цвет текста метки
+Tag text size	Размер текста метки
+Headshot number size	Размер чисел при попадании в голову
+Recolor headshot numbers	Перекрашивать числа при попадании в голову
+Headshot number color	Цвет чисел при попадании в голову
+Recolor the damage type icon	Перекрашивать иконку вида урона
+Damage icon color	Цвет иконки вида урона
+Number position	Положение числа
+Headshot number anchor	Точка привязки числа при попадании в голову
+Additional horizontal number offset	Дополнительное смещение числа по горизонтали
+Additional upward number offset	Дополнительное смещение числа вверх
+Additional world height (game units)	Дополнительная высота в мире (игровые ед.)
+Tag position	Положение метки
+Attach tag to number	Привязать метку к числу
+Tag side	Сторона метки
+Tag alignment	Выравнивание метки
+Separate tag anchor	Точка привязки отдельной метки
+Tag horizontal offset	Смещение метки по горизонтали
+Tag upward offset	Смещение метки вверх
+Tag world height (game units)	Высота метки в мире (игровые ед.)
+Physical	Физический урон
+Fire	Огонь
+Frost	Мороз
+Shock	Электричество
+Magic	Магия
+Poison	Яд
+Spell absorption	Поглощение заклинаний
+Bleeding	Кровотечение
+Reflection	Отражение
+Drowning	Утопление
+Game default	По умолчанию в игре
+None	Нет
+Save settings	Сохранить настройки
+Saved.	Настройки сохранены.
+Defaults restored.	Настройки по умолчанию восстановлены.
+Could not save settings. See the SKSE log.	Не удалось сохранить настройки. Подробности в журнале SKSE.
+Restore defaults	Восстановить настройки по умолчанию
+Rescan fonts and icons	Обновить список шрифтов и значков
+Unsaved changes are active now. Save to keep them after exit.	Изменения уже действуют. Сохраните их, чтобы они не сбросились после выхода.
+Type	Тип
+Preview	Предпросмотр
+Block	Блок
+Sneak	Скрытная атака
+Test on HUD	Проверить на HUD
+No in-menu sample for this font.	Для этого шрифта доступна только проверка на HUD.
+On enemy	По врагу
+On player	По игроку
+Number	Число
+Critical label	Метка критического удара
+CRIT	КРИТ
+Presets	Пресеты
+Preset	Пресет
+No presets found.	Пресеты не найдены.
+Apply preset	Применить пресет
+STB original	Исходный STB
+Color without icons	Цветной без иконок
+White without icons	Белый без иконок (минимализм)
+Color with icons	Цветной с иконками
+White with icons	Белый с иконками
+Could not apply preset.	Не удалось применить пресет.
+Delete preset	Удалить пресет
+Delete this preset?	Удалить этот пресет?
+Confirm deletion	Подтвердить удаление
+Could not delete preset.	Не удалось удалить пресет.
+Cancel	Отмена
+New preset name	Имя нового пресета
+Create preset	Создать пресет
+Enter a valid preset name.	Введите допустимое имя пресета.
+Could not create preset. Use a unique name.	Не удалось создать пресет. Проверьте, что имя не занято и файл доступен для записи.
+Update selected preset	Обновить выбранный пресет
+Could not update preset.	Не удалось обновить пресет.
+Preset updated.	Пресет обновлен.
+Disabled	Отключено
+Headshot	Попадание в голову

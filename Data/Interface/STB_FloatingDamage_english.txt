@@ -1,0 +1,225 @@
+# UTF-8. English source key, TAB, display text.
+Font	Font
+Enemy placement	Enemy placement
+Player placement	Player placement
+Whose numbers to show	Whose numbers to show
+Damage and healing types	Damage and healing types
+Icons and outlines	Icons and outlines
+Critical hits	Critical hits
+Power attacks	Power attacks
+Headshot integration	Headshot integration
+Rise	Rise
+Stay in place	Stay in place
+Accelerate upward	Accelerate upward
+Arc	Arc
+Fall	Fall
+Same as other actors	Same as other actors
+Hit position	Hit position
+Body	Body
+Head	Head
+Feet	Feet
+Use damage type	Use damage type
+Top	Top
+Bottom	Bottom
+Center	Center
+Left	Left
+Right	Right
+Below	Below
+Enable floating numbers	Enable floating numbers
+HUD font	HUD font
+Number size	Number size
+Number opacity	Number opacity
+Time on screen (seconds)	Time on screen (seconds)
+Motion	Motion
+Motion on enemy	Motion on enemy
+Motion on player	Motion on player
+Travel distance	Travel distance
+Horizontal spread	Horizontal spread
+Starting size multiplier	Starting size multiplier
+Shrink to normal size (seconds)	Shrink to normal size (seconds)
+Anchor override	Anchor override
+Horizontal offset (+ right)	Horizontal offset (+ right)
+Vertical offset (+ up)	Vertical offset (+ up)
+World height offset (game units)	World height offset (game units)
+Fallback body height (fraction of actor height)	Fallback body height (fraction of actor height)
+Follow the moving target	Follow the moving target
+Tracking smoothing (0 = off)	Tracking smoothing (0 = off)
+Shrink distant numbers	Shrink distant numbers
+Full size within (game units)	Full size within (game units)
+Smallest distance multiplier	Smallest distance multiplier
+Player size multiplier	Player size multiplier
+Anchor point	Anchor point
+Use a fixed screen position in first person	Use a fixed screen position in first person
+Screen X	Screen X
+Screen Y	Screen Y
+Damage	Damage
+Damage dealt by the player	Damage dealt by the player
+Damage taken by the player	Damage taken by the player
+Include self-inflicted damage	Include self-inflicted damage
+Followers and player summons	Followers and player summons
+Other NPCs fighting each other	Other NPCs fighting each other
+Minimum damage to display	Minimum damage to display
+Use a distinct color for damage to player or allies	Use a distinct color for damage to player or allies
+Incoming damage color	Incoming damage color
+Healing	Healing
+Healing on player	Healing on player
+Healing on followers	Healing on followers
+Healing on other actors	Healing on other actors
+Minimum healing to display	Minimum healing to display
+Range and repeated effects	Range and repeated effects
+Maximum range (game units, 0 = unlimited)	Maximum range (game units, 0 = unlimited)
+Numbers per second for ongoing effects	Numbers per second for ongoing effects
+Show the first ongoing tick after 0.2 seconds	Show the first ongoing tick after 0.2 seconds
+An ongoing spell or poison adds its ticks together. Lower the rate to show fewer, larger numbers.	An ongoing spell or poison adds its ticks together. Lower the rate to show fewer, larger numbers.
+Show this type	Show this type
+Number color	Number color
+Size multiplier	Size multiplier
+Type icon	Type icon
+Icon size relative to digits	Icon size relative to digits
+Tint the icon	Tint the icon
+Icon tint	Icon tint
+Group hits from one source (seconds)	Group hits from one source (seconds)
+Zero shows each hit immediately. Ongoing effects use the tick rate under Whose numbers to show.	Zero shows each hit immediately. Ongoing effects use the tick rate under Whose numbers to show.
+Target anchor	Target anchor
+Show type icons on other actors	Show type icons on other actors
+Show type icons on player	Show type icons on player
+Type icon side	Type icon side
+Type icon alignment	Type icon alignment
+Icon horizontal offset (+ right)	Icon horizontal offset (+ right)
+Icon vertical offset (+ up)	Icon vertical offset (+ up)
+Icon opacity	Icon opacity
+Tint type icons with the final number color	Tint type icons with the final number color
+Contrast	Contrast
+Outline text	Outline text
+Text outline width	Text outline width
+Text outline strength	Text outline strength
+Outline icons	Outline icons
+Icon outline width	Icon outline width
+Icon outline strength	Icon outline strength
+Show critical label	Show critical label
+Use number color for label	Use number color for label
+Critical label color	Critical label color
+Critical label size	Critical label size
+Critical label opacity	Critical label opacity
+Label horizontal offset (+ right)	Label horizontal offset (+ right)
+Label vertical offset (+ up)	Label vertical offset (+ up)
+Critical number size multiplier	Critical number size multiplier
+Critical starting size	Critical starting size
+Use a distinct number color for criticals	Use a distinct number color for criticals
+Critical number color	Critical number color
+Power attack size multiplier	Power attack size multiplier
+Power attack starting size	Power attack starting size
+Use a distinct number color for power attacks	Use a distinct number color for power attacks
+Power attack color	Power attack color
+Place tags beside the number instead of below	Place tags beside the number instead of below
+Place side tags on the left	Place side tags on the left
+Side tag alignment	Side tag alignment
+These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.	These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.
+block	block
+Show block tag	Show block tag
+block tag icon (none = text)	block tag icon (none = text)
+Tint block tag icon	Tint block tag icon
+block tag icon tint	block tag icon tint
+block tag text	block tag text
+block text color	block text color
+block tag size	block tag size
+block number size	block number size
+Recolor block numbers	Recolor block numbers
+block number color	block number color
+Recolor the damage type icon on block	Recolor the damage type icon on block
+block damage icon color	block damage icon color
+sneak	sneak
+Show sneak tag	Show sneak tag
+sneak tag icon (none = text)	sneak tag icon (none = text)
+Tint sneak tag icon	Tint sneak tag icon
+sneak tag icon tint	sneak tag icon tint
+sneak tag text	sneak tag text
+sneak text color	sneak text color
+sneak tag size	sneak tag size
+sneak number size	sneak number size
+Recolor sneak numbers	Recolor sneak numbers
+sneak number color	sneak number color
+Recolor the damage type icon on sneak	Recolor the damage type icon on sneak
+sneak damage icon color	sneak damage icon color
+These controls style hit-location messages from Archery Locational Damage. They do not add headshot detection to vanilla Skyrim.	These controls style hit-location messages from Archery Locational Damage. They do not add headshot detection to vanilla Skyrim.
+Show hit-location tags	Show hit-location tags
+Headshot icon (none = text)	Headshot icon (none = text)
+Tint the tag icon	Tint the tag icon
+Tag icon tint	Tag icon tint
+Tag icon size	Tag icon size
+Tag text (empty = supplied message)	Tag text (empty = supplied message)
+Override supplied text color	Override supplied text color
+Tag text color	Tag text color
+Tag text size	Tag text size
+Headshot number size	Headshot number size
+Recolor headshot numbers	Recolor headshot numbers
+Headshot number color	Headshot number color
+Recolor the damage type icon	Recolor the damage type icon
+Damage icon color	Damage icon color
+Number position	Number position
+Headshot number anchor	Headshot number anchor
+Additional horizontal number offset	Additional horizontal number offset
+Additional upward number offset	Additional upward number offset
+Additional world height (game units)	Additional world height (game units)
+Tag position	Tag position
+Attach tag to number	Attach tag to number
+Tag side	Tag side
+Tag alignment	Tag alignment
+Separate tag anchor	Separate tag anchor
+Tag horizontal offset	Tag horizontal offset
+Tag upward offset	Tag upward offset
+Tag world height (game units)	Tag world height (game units)
+Physical	Physical
+Fire	Fire
+Frost	Frost
+Shock	Shock
+Magic	Magic
+Poison	Poison
+Spell absorption	Spell absorption
+Bleeding	Bleeding
+Reflection	Reflection
+Drowning	Drowning
+Game default	Game default
+None	None
+Save settings	Save settings
+Saved.	Saved.
+Defaults restored.	Defaults restored.
+Could not save settings. See the SKSE log.	Could not save settings. See the SKSE log.
+Restore defaults	Restore defaults
+Rescan fonts and icons	Rescan fonts and icons
+Unsaved changes are active now. Save to keep them after exit.	Unsaved changes are active now. Save to keep them after exit.
+Type	Type
+Preview	Preview
+Block	Block
+Sneak	Sneak
+Test on HUD	Test on HUD
+No in-menu sample for this font.	No in-menu sample for this font.
+On enemy	On enemy
+On player	On player
+Number	Number
+Critical label	Critical label
+CRIT	CRIT
+Presets	Presets
+Preset	Preset
+No presets found.	No presets found.
+Apply preset	Apply preset
+STB original	STB original
+Color without icons	Color without icons
+White without icons	White without icons
+Color with icons	Color with icons
+White with icons	White with icons
+Could not apply preset.	Could not apply preset.
+Delete preset	Delete preset
+Delete this preset?	Delete this preset?
+Confirm deletion	Confirm deletion
+Could not delete preset.	Could not delete preset.
+Cancel	Cancel
+New preset name	New preset name
+Create preset	Create preset
+Enter a valid preset name.	Enter a valid preset name.
+Could not create preset. Use a unique name.	Could not create preset. Use a unique name.
+Update selected preset	Update selected preset
+Could not update preset.	Could not update preset.
+Preset updated.	Preset updated.
+Disabled	Disabled
+Headshot	Headshot

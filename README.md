@@ -1,0 +1,50 @@
+# STB Floating Damage
+
+Standalone floating combat text for **Skyrim SE 1.5.97 and AE 1.6.x / 1.7.x**, with one DLL for Steam and GOG. Install the SKSE64 and Address Library that match your exact runtime. No ESP, SkyUI, PrismaUI or STB installation required. SKSE Menu Framework is optional. Skyrim VR is not supported.
+
+Do not enable alongside the integrated STB widget or Floating Damage V2: they use the same Scaleform menu. With `STB.dll` loaded, the standalone plugin intentionally stays inactive. Archery Locational Damage can send its notifications to this menu. The SKSE log directory contains `STB_FloatingDamage.log`.
+
+## In-game settings
+
+Select **Font**, **Motion**, **Enemy placement** or **Player placement** under **STB Floating Damage** in SKSE Menu Framework 3. The **Font** card renders the selected embedded SWF glyphs with antialiasing at the card's framebuffer size. For an unsupported font format, **Test on HUD** shows a sample through Scaleform. The preview reflects the settings but does not edit them. Changes apply immediately. The buttons below each page save settings, restore defaults or rescan fonts and icons. Without the framework, edit `Data/SKSE/Plugins/STBFloatingDamage.ini`.
+
+Icon selectors show a thumbnail beside the selected DDS and each option when a matching PNG is available.
+In **Damage and healing types**, turn off **Tint type icons with the final number color** to set icon colors individually.
+In **Headshot integration**, **Recolor the damage type icon** overrides the icon color without changing the number or hit-location tag. Turn it off to use the regular icon color settings.
+**Block** and **Sneak** have separate pages; their shared tag placement is under **Icons and outlines**.
+
+The placement preview follows the selected page. **Test on HUD** uses the player's incoming color, size, animation and camera-dependent placement when previewing the player.
+
+Instant potion healing received while gameplay is paused is displayed when the HUD returns, subject to the configured healing filter and minimum.
+
+The first tab, **Presets**, includes four styles adapted from STB Widgets. Choose and apply a preset, then use **Save settings** to keep it active after restarting. Create a named preset from the current settings or delete the selected preset after confirmation. Creation and deletion are saved immediately in `Data/SKSE/Plugins/STBFloatingDamagePresets.ini`. Applying a preset does not change the global enable switch or `[Defaults]`.
+
+**Update selected preset** writes the current settings into the selected preset. **Save settings** writes only the active configuration and does not change any preset.
+
+The Presets page shows **Save settings** only when the active configuration has unsaved changes. Restore defaults and rescan assets are available on the other pages.
+
+Selecting a preset previews its damage and healing types, placement and special hits in a full-width gallery below the buttons. Browsing does not apply the preset or send samples to the HUD.
+
+Edit `[Defaults]` in `Data/SKSE/Plugins/STBFloatingDamage.ini` to change what **Restore defaults** applies and saves. `[FloatingDamage]` holds current settings and overrides `[Defaults]` on startup. Saving or restoring in the menu does not overwrite `[Defaults]`. Older INIs get a `[Defaults]` section on first launch without resetting current settings.
+
+New defaults use `Preset=STB original` under `[Defaults]`: the named preset overrides matching default fields, and `[FloatingDamage]` still overrides the result on startup. An empty `Preset` uses only the explicit defaults. Existing `[Defaults]` sections are preserved; add `Preset=STB original` there to opt in, then use **Restore defaults** on any non-preset page to replace the active configuration.
+
+The menu follows Skyrim's `sLanguage` setting. English and Russian dictionaries are included in `Data/Interface`; missing translations fall back to English. To add another language, copy `STB_FloatingDamage_english.txt` to `STB_FloatingDamage_<language>.txt` and translate the second column. Keep the English keys, tab separators and UTF-8 encoding.
+
+## Reading the numbers
+
+A critical indicator means Skyrim flagged the actual weapon hit as critical, not merely that the attacker owns a critical perk. In `Skyrim.esm`, Bladesman and Critical Shot are examples. A sneak attack is a separate indicator. The bleeding icon identifies ticks from the bleeding effect applied by Hack and Slash and Limbsplitter, not every spell without elemental resistance. Resistance icons describe the damage channel, not the number of points negated.
+
+Damage from running out of air underwater is grouped as **Drowning**. Its bubble icon and appearance are configurable under **Damage and healing types**.
+
+## Building
+
+Use MSVC x64 with C++23, CMake 3.28+ and vcpkg. Set `CommonLibSSEPath_NG` to the same CommonLibSSE-NG checkout used by STB Projectile Control, with AE 1.7 classification and Address Library format 5 support. With `VCPKG_ROOT` set, from PowerShell:
+
+```powershell
+cmake -S . -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DCommonLibSSEPath_NG=$env:CommonLibSSEPath_NG"
+cmake --build build --config Release --target STB_FloatingDamage
+cpack --config build/CPackConfig.cmake -C Release -B package
+```
+
+To stage the DLL, matching PDB and runtime assets into a separate mod directory, use `cmake --install build --config Release --prefix "<mod directory>"`. This does not edit any mod-manager profile. Third-party notices are embedded as named `RCDATA` resources in `STB_FloatingDamage.dll`; no documentation directory is installed.
