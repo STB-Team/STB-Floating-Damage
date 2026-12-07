@@ -150,8 +150,12 @@ namespace Events
 		{
 			const auto* base = effect.GetBaseObject();
 			if (!base) return Kind::kMagic;
-			// Только нативная запись Skyrim.esm: отсутствие резиста само по себе не кровотечение.
-			if (base->GetFormID() == 0x000C367A) return Kind::kBleed;
+			// В Skyrim.esm перки топоров и баш Тарча используют разные эффекты кровотечения.
+			switch (base->GetFormID()) {
+			case 0x000C367A:  // PerkBleedingDamage
+			case 0x0010582C:  // dunTargeOfTheBloodedME
+				return Kind::kBleed;
+			}
 			if (effect.spell && effect.spell->IsPoison()) return Kind::kPoison;
 			switch (base->data.resistVariable) {
 			case ActorValue::kResistFire: return Kind::kFire;
@@ -212,7 +216,9 @@ namespace Events
 				const auto* base = effect->GetBaseObject();
 				if (!base || base->data.primaryAV != health) return original(effect, args...);
 				const auto caster = effect->GetCasterActor();
-				auto* target = effect->GetTargetActor();
+				// MagicTarget — вложенный базовый объект; GetTargetActor() в CommonLib не поправляет адрес.
+				auto* ref = effect->target ? effect->target->GetTargetStatsObject() : nullptr;
+				auto* target = ref ? ref->As<Actor>() : nullptr;
 				const float before = caster && caster.get() != target ? caster->AsActorValueOwner()->GetActorValue(health) : 0.f;
 				ObserveEffect(*effect, target, [&] { original(effect, args...); });
 				if (caster && caster.get() != target) {

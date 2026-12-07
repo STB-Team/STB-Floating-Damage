@@ -190,6 +190,7 @@ Rescan fonts and icons	Rescan fonts and icons
 Unsaved changes are active now. Save to keep them after exit.	Unsaved changes are active now. Save to keep them after exit.
 Type	Type
 Preview	Preview
+Without outlines	Without outlines
 Block	Block
 Sneak	Sneak
 Test on HUD	Test on HUD

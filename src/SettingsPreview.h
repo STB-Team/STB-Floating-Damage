@@ -59,30 +59,38 @@ namespace Settings::Menu
 	template <class DrawSilhouette>
 	void DrawOutline(Gui::ImVec2 at, float width, float strength, float opacity, DrawSilhouette drawSilhouette)
 	{
-		// В меню приближаем размытие силуэтами; Scaleform на HUD использует свой фильтр.
-		static constexpr Gui::ImVec2 directions[]{
-			{ 1.f, 0.f }, { -1.f, 0.f }, { 0.f, 1.f }, { 0.f, -1.f },
-			{ 0.707f, 0.707f }, { -0.707f, 0.707f }, { 0.707f, -0.707f }, { -0.707f, -0.707f }
-		};
-		const float radius = width * Gui::GetFontSize() / 32.f;
-		const auto outer = Ink(0x000000, opacity * strength * 0.027f);
-		const auto inner = Ink(0x000000, opacity * strength * 0.06f);
-		if (!inner) return;
-		for (const auto& dir : directions) {
-			const float dx = dir.x * radius, dy = dir.y * radius;
-			if (outer && radius > 1.f) drawSilhouette({ at.x + dx, at.y + dy }, outer);
-			drawSilhouette({ at.x + dx * 0.6f, at.y + dy * 0.6f }, inner);
+		// Соседние пиксели образуют непрерывный мягкий контур без разнесенных копий силуэта.
+		const float sigma = std::clamp((0.52f + width * 0.165f) * Gui::GetFontSize() / 16.f, 0.6f, 1.8f);
+		const int radius = std::min(4, static_cast<int>(std::ceil(2.5f * sigma)));
+		float weights[5]{ 1.f };
+		float sum = 1.f;
+		for (int i = 1; i <= radius; ++i) {
+			weights[i] = std::exp(-(i * i) / (2.f * sigma * sigma));
+			sum += 2.f * weights[i];
+		}
+		// Нормируем по сечению штриха, чтобы тонкие цифры не теряли обводку при большом размытии.
+		const float weight = 1.15f * opacity * strength / ((strength + 1.5f) * sum);
+		for (int y = -radius; y <= radius; ++y) {
+			for (int x = -radius; x <= radius; ++x) {
+				if (x == 0 && y == 0) continue;
+				const auto ink = Ink(0x000000, weight * weights[std::abs(x)] * weights[std::abs(y)]);
+				if (ink) drawSilhouette({ at.x + x, at.y + y }, ink);
+			}
 		}
 	}
 
 	struct Preview
 	{
+		enum class Mode { Normal, Gallery, WithoutOutlines };
+
 		int kind{};
 		bool player{}, critical{}, blocked{}, sneak{}, power{};
 
-		void Render(const FloatingDamageSettings& s, Assets& assets, Fields::Page page, bool gallery = false)
+		void Render(const FloatingDamageSettings& s, Assets& assets, Fields::Page page, Mode mode = Mode::Normal)
 		{
 			using namespace Gui;
+			const bool gallery = mode == Mode::Gallery;
+			const bool outlines = mode != Mode::WithoutOutlines;
 			const auto damageKind = static_cast<FloatingDamageBridge::Kind>(kind);
 			const bool gain = FloatingDamageBridge::IsGain(damageKind);
 			const bool playerPlacement = page == Fields::Page::PlayerPlacement;
@@ -111,7 +119,7 @@ namespace Settings::Menu
 			const auto& style = s.Kinds[static_cast<std::size_t>(kind)];
 			auto* draw = GetWindowDrawList();
 			Draw::PushClipRect(draw, origin, end, true);
-			Draw::AddRectFilled(draw, origin, end, Ink(contrastPage ? 0x505458 : 0x16191C), 3.f, 0);
+			Draw::AddRectFilled(draw, origin, end, Ink(contrastPage ? 0x73787C : 0x16191C), 3.f, 0);
 			Draw::AddRect(draw, origin, end, Ink(0x52585C), 3.f, 0, 1.f);
 			if (!fontPage && !style.Enabled) {
 				if (gallery) {
@@ -129,23 +137,26 @@ namespace Settings::Menu
 				std::string_view(s.FontFace).starts_with('$') ? std::string_view{} : std::string_view(s.FontFace);
 			const auto image = FontPreviewTexture::Get(family, font == assets.fonts.options.end() ? 0u : font->style,
 				assets.fonts.libraries, sample);
-			const auto drawNumber = [&](ImVec2 at, ImVec2 size, float em, Gui::ImU32 ink) {
-				if (image.texture) {
-					Draw::AddImage(draw, image.texture, at, { at.x + size.x, at.y + size.y }, { 0, 0 }, { 1, 1 }, ink);
-				} else {
-					Draw::AddText(draw, GetFont(), em, at, ink, sample);
-				}
+			const auto drawNumber = [&](ImVec2 at, ImVec2 size, float em, std::uint32_t color, float opacity) {
+				const auto silhouette = [&](ImVec2 pos, ImU32 ink) {
+					if (image.texture)
+						Draw::AddImage(draw, image.texture, pos, { pos.x + size.x, pos.y + size.y }, { 0, 0 }, { 1, 1 }, ink);
+					else
+						Draw::AddText(draw, GetFont(), em, pos, ink, sample);
+				};
+				if (outlines && s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
+				silhouette(at, Ink(color, opacity));
 			};
 			const auto drawIcon = [&](ImTextureID texture, ImVec2 at, float side, std::uint32_t color, float opacity) {
 				const auto silhouette = [&](ImVec2 pos, ImU32 ink) {
 					Draw::AddImage(draw, texture, pos, { pos.x + side, pos.y + side }, { 0, 0 }, { 1, 1 }, ink);
 				};
-				if (s.OutlineIcons) DrawOutline(at, s.IconOutlineBlur, s.IconOutlineStrength, opacity, silhouette);
+				if (outlines && s.OutlineIcons) DrawOutline(at, s.IconOutlineBlur, s.IconOutlineStrength, opacity, silhouette);
 				silhouette(at, Ink(color, opacity));
 			};
 			const auto drawLabel = [&](const char* text, ImVec2 at, float em, std::uint32_t color, float opacity) {
 				const auto silhouette = [&](ImVec2 pos, ImU32 ink) { Draw::AddText(draw, GetFont(), em, pos, ink, text); };
-				if (s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
+				if (outlines && s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
 				silhouette(at, Ink(color, opacity));
 			};
 			const auto textExtent = [](const char* text, float em) {
@@ -162,7 +173,7 @@ namespace Settings::Menu
 				const ImVec2 natural = numberExtent(em);
 				em *= std::min({ 1.f, width * 0.8f / natural.x, height * 0.8f / natural.y });
 				const ImVec2 size = numberExtent(em);
-				drawNumber({ mid.x - size.x * 0.5f, mid.y - size.y * 0.5f }, size, em, Ink(0xFFFFFF, s.Opacity));
+				drawNumber({ mid.x - size.x * 0.5f, mid.y - size.y * 0.5f }, size, em, 0xFFFFFF, s.Opacity);
 				Draw::PopClipRect(draw);
 				if (!image.texture) TextWrapped("%s", Localization::Text("No in-menu sample for this font."));
 				return;
@@ -204,7 +215,9 @@ namespace Settings::Menu
 			const float scale = style.Scale * (player ? s.PlayerScale : 1.f) * (critical ? s.CriticalScale : 1.f) *
 				(power ? s.PowerScale : 1.f) * (blocked ? s.BlockScale : 1.f) * (sneak ? s.SneakScale : 1.f) *
 				(headshot ? s.LocationalNumberScale : 1.f);
-			const float textSize = std::clamp(s.FontSize * GetFontSize() * scale * pop, 5.f, height * 0.75f + 8.f);
+			const float maxTextSize = contrastPage ? std::min(width * 0.24f, height * 0.55f) : height * 0.75f + 8.f;
+			const float zoom = contrastPage ? 1.9f : 1.f;
+			const float textSize = std::clamp(s.FontSize * GetFontSize() * scale * pop * zoom, 5.f, std::max(5.f, maxTextSize));
 			const bool incoming = player && !gain && s.IncomingRecolor;
 			const auto baseColor = incoming ? s.IncomingColor : sneak && s.SneakRecolor ? s.SneakNumberColor : critical && s.CritRecolor ? s.CritColor :
 				blocked && s.BlockRecolor ? s.BlockNumberColor : power && s.PowerRecolor ? s.PowerColor : style.Color;
@@ -212,9 +225,7 @@ namespace Settings::Menu
 			const auto extent = numberExtent(textSize);
 			const ImVec2 at{ number.x - extent.x * 0.5f,
 				compactKind || contrastPage ? number.y - extent.y * 0.5f : number.y - extent.y - 2.f };
-			if (s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, s.Opacity * alpha,
-				[&](ImVec2 pos, ImU32 ink) { drawNumber(pos, extent, textSize, ink); });
-			drawNumber(at, extent, textSize, Ink(color, s.Opacity * alpha));
+			drawNumber(at, extent, textSize, color, s.Opacity * alpha);
 			float left = at.x, right = at.x + extent.x;
 			if (player ? s.ShowIconsOnPlayer : s.ShowIcons) {
 				if (const auto tex = assets.Texture(style.Icon)) {
@@ -268,7 +279,7 @@ namespace Settings::Menu
 					s.LocationalPlace, s.LocationalVAlign, s.LocationalAttached ? nullptr : &separate);
 			}
 			Draw::PopClipRect(draw);
-			if (!gallery && !image.texture) TextWrapped("%s", Localization::Text("No in-menu sample for this font."));
+			if (mode == Mode::Normal && !image.texture) TextWrapped("%s", Localization::Text("No in-menu sample for this font."));
 		}
 	private:
 		int playerIndex_{};

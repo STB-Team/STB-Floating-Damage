@@ -116,7 +116,8 @@ namespace Settings::Store
 		void Icon(const char* key, const char*, std::string& value)
 		{
 			if constexpr (writing) Put(key, value.c_str());
-			else if (const char* text = file.GetValue(section, Key(key), nullptr); text && IsIconName(text)) value = text;
+			else if (const char* text = file.GetValue(section, Key(key), nullptr); text && IsIconName(text))
+				value = _stricmp(text, "stb-sneak.dds") == 0 ? "stb-sneak-white.dds" : text;
 		}
 	};
 

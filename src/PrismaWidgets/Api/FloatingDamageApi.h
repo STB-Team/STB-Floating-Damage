@@ -102,7 +102,7 @@ namespace PrismaWidgets::Api
 		std::uint32_t BlockColor{ 0xE2E2E2 };
 		std::uint32_t SneakColor{ 0xFF8C00 };
 		std::string BlockIcon{ "stb-block.dds" };  // DDS вместо текста; пусто — текст
-		std::string SneakIcon{ "stb-sneak.dds" };
+		std::string SneakIcon{ "stb-sneak-white.dds" };
 		// Перекраска иконок меток; выключено — исходные цвета картинки
 		bool BlockIconTint{ false };
 		std::uint32_t BlockIconColor{ 0xE2E2E2 };

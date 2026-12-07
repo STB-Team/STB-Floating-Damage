@@ -39,7 +39,7 @@ namespace
 		static HudEvents hudEvents;
 		ui->AddEventSink<RE::MenuOpenCloseEvent>(&hudEvents);
 		active = true;
-		logger::info("STB Floating Damage 1.1.40 initialized on {}", REL::Module::get().version().string());
+		logger::info("STB Floating Damage 1.1.45 initialized on {}", REL::Module::get().version().string());
 	}
 
 	void Message(SKSE::MessagingInterface::Message* message)
@@ -69,7 +69,7 @@ namespace
 
 extern "C" __declspec(dllexport) constinit auto SKSEPlugin_Version = [] {
 	SKSE::PluginVersionData version;
-	version.PluginVersion(REL::Version{ 1, 1, 40, 0 });
+	version.PluginVersion(REL::Version{ 1, 1, 45, 0 });
 	// NG exposes bit 1 of SKSE's versionIndependenceEx as the first padding bit.
 	version.padding1 = 1;  // kVersionIndependentEx_AddressLibraryV5
 	version.PluginName("STB Floating Damage");

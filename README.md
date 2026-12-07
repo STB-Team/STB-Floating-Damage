@@ -9,6 +9,7 @@ Do not enable alongside the integrated STB widget or Floating Damage V2: they us
 Select **Font**, **Motion**, **Enemy placement** or **Player placement** under **STB Floating Damage** in SKSE Menu Framework 3. The **Font** card renders the selected embedded SWF glyphs with antialiasing at the card's framebuffer size. For an unsupported font format, **Test on HUD** shows a sample through Scaleform. The preview reflects the settings but does not edit them. Changes apply immediately. The buttons below each page save settings, restore defaults or rescan fonts and icons. Without the framework, edit `Data/SKSE/Plugins/STBFloatingDamage.ini`.
 
 Icon selectors show a thumbnail beside the selected DDS and each option when a matching PNG is available.
+The **Icons and outlines** preview shows an enlarged sample and, when an outline is enabled, the same sample without outlines for comparison.
 In **Damage and healing types**, turn off **Tint type icons with the final number color** to set icon colors individually.
 In **Headshot integration**, **Recolor the damage type icon** overrides the icon color without changing the number or hit-location tag. Turn it off to use the regular icon color settings.
 **Block** and **Sneak** have separate pages; their shared tag placement is under **Icons and outlines**.
@@ -33,7 +34,9 @@ The menu follows Skyrim's `sLanguage` setting. English and Russian dictionaries 
 
 ## Reading the numbers
 
-A critical indicator means Skyrim flagged the actual weapon hit as critical, not merely that the attacker owns a critical perk. In `Skyrim.esm`, Bladesman and Critical Shot are examples. A sneak attack is a separate indicator. The bleeding icon identifies ticks from the bleeding effect applied by Hack and Slash and Limbsplitter, not every spell without elemental resistance. Resistance icons describe the damage channel, not the number of points negated.
+A critical indicator means Skyrim flagged the actual weapon hit as critical, not merely that the attacker owns a critical perk. In `Skyrim.esm`, Bladesman and Critical Shot are examples. A sneak attack is a separate indicator. The bleeding icon identifies ticks from the bleeding effects of Hack and Slash, Limbsplitter, and shield bashes with Targe of the Blooded, not every spell without elemental resistance. Resistance icons describe the damage channel, not the number of points negated.
+
+**Include self-inflicted damage** controls whether damage the player deals to themselves is eligible for display. NPC self-damage is shown without this toggle, including effects Skyrim applies as a self-cast on the hit victim. Damage type, range and minimum damage filters still apply.
 
 Damage from running out of air underwater is grouped as **Drowning**. Its bubble icon and appearance are configurable under **Damage and healing types**.
 

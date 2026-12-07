@@ -667,12 +667,9 @@ namespace FloatingDamageUI
 			const auto attacker = a_event.attacker.get();
 			const bool targetPlayer = target.get() == player;
 			const bool targetFollower = IsFollower(target.get(), player);
-			const bool attackerPlayer = attacker && attacker.get() == player;
-			const bool attackerFollower = attacker && IsFollower(attacker.get(), player);
-
-			if (!settings.ShowSelfDamage && targetPlayer && attacker && attacker.get() == player &&
-				!FloatingDamageBridge::IsGain(a_event.kind))
-				return;
+			const bool selfDamage = attacker.get() == target.get() && !FloatingDamageBridge::IsGain(a_event.kind);
+			if (selfDamage && targetPlayer && !settings.ShowSelfDamage)
+				return drop("self-damage filter");
 
 			if (a_event.kind == Kind::kHeal) {
 				const bool allowed = targetPlayer   ? settings.HealOnPlayer :
@@ -680,7 +677,9 @@ namespace FloatingDamageUI
 				                                      settings.HealOnOthers;
 				if (!allowed)
 					return drop("heal filter");
-			} else {
+			} else if (!selfDamage || targetPlayer) {
+				const bool attackerPlayer = attacker.get() == player;
+				const bool attackerFollower = attacker && IsFollower(attacker.get(), player);
 				const bool allowed =
 					(attackerPlayer && settings.ShowPlayerDealt) || (targetPlayer && settings.ShowPlayerTaken) ||
 					((targetFollower || attackerFollower) && settings.ShowFollowers) ||

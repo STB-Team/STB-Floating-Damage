@@ -256,7 +256,7 @@ namespace Settings
 					sample.power = tile.page == Page::Power;
 					sample.blocked = tile.page == Page::Block;
 					sample.sneak = tile.page == Page::Sneak;
-					sample.Render(preset, assets, tile.page, true);
+					sample.Render(preset, assets, tile.page, Preview::Mode::Gallery);
 				}
 			}
 			EndTable();
@@ -390,6 +390,10 @@ namespace Settings
 				preview.blocked = page == Fields::Page::Block || page == Fields::Page::Icons;
 				preview.sneak = page == Fields::Page::Sneak;
 				preview.Render(settings, assets, page);
+				if (page == Fields::Page::Icons && (settings.OutlineText || settings.OutlineIcons)) {
+					TextUnformatted(Localization::Text("Without outlines"));
+					preview.Render(settings, assets, page, Preview::Mode::WithoutOutlines);
+				}
 				if (Button(Localization::Text("Test on HUD"))) FloatingDamageUI::Preview(
 					static_cast<FloatingDamageBridge::Kind>(preview.kind), preview.critical, preview.blocked, preview.sneak, preview.power,
 					preview.player, page == Fields::Page::Headshot);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(STB_FloatingDamage VERSION 1.1.40 LANGUAGES CXX RC)
+project(STB_FloatingDamage VERSION 1.1.45 LANGUAGES CXX RC)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Тот же CommonLibSSE-NG с поддержкой AE и формата 5, что в STB Projectile Control.

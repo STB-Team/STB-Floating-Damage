@@ -190,6 +190,7 @@ Rescan fonts and icons	Обновить список шрифтов и знач�
 Unsaved changes are active now. Save to keep them after exit.	Изменения уже действуют. Сохраните их, чтобы они не сбросились после выхода.
 Type	Тип
 Preview	Предпросмотр
+Without outlines	Без обводки
 Block	Блок
 Sneak	Скрытная атака
 Test on HUD	Проверить на HUD
