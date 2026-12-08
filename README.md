@@ -15,13 +15,11 @@ Highly customizable, standalone floating combat text for Skyrim Special Edition 
 
 ## Requirements and installation
 
-- [Skyrim Script Extender (SKSE64)](https://skse.silverlock.org/)
+- [Skyrim Script Extender (SKSE64)](https://www.nexusmods.com/skyrimspecialedition/mods/30379?source_placement=requirements)
 - [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
-- [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) (optional, for in-game configuration)
+- [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352)
 
 Install the SKSE and Address Library versions that match your Skyrim runtime. Use your mod manager of choice to install the mod, then launch the game through SKSE.
-
-No ESP, SkyUI, PrismaUI or STB installation required.
 
 ## Compatibility
 
