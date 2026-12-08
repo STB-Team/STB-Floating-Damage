@@ -4,6 +4,8 @@
 
 Highly customizable, standalone floating combat text for Skyrim Special Edition and Anniversary Edition. Choose how damage, healing and special hits appear on the HUD, with independent controls for the player and enemies.
 
+**Download:** [STB Floating Damage on Nexus Mods](https://www.nexusmods.com/skyrimspecialedition/mods/201782?tab=description)
+
 ## Features
 
 - Distinct colors and icons for physical, elemental and other damage types, healing and damage reflection.
