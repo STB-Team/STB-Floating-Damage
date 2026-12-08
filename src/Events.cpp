@@ -298,7 +298,16 @@ namespace Events
 		const auto combatHit = RELOCATION_ID(37673, 38627).address();
 		const auto doDamage = RELOCATION_ID(36345, 37335).address();
 		const CodeCheck::CallSites sites(REL::Module::get().base());
-		sites.WriteCall<Hit<0>>("melee", combatHit, hit);
+		// CombatHit → DoHitMe: lea rdx, [rsp + HitData]; mov rcx, rdi; call.
+		// Для других сборок AE подтверждаем раскладку по аргументам, даже если цель уже заменена.
+		const bool ae = REL::Module::IsAE();
+		const auto melee = combatHit + (ae ? 0x4A8 : 0x3C0);
+		constexpr std::uint8_t aeSetup[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
+		if (!ae || REL::Module::get().version() == REL::Version{ 1, 7, 104, 0 } ||
+			std::memcmp(reinterpret_cast<const void*>(melee - sizeof(aeSetup)), aeSetup, sizeof(aeSetup)) == 0)
+			sites.WriteCallAt<Hit<0>>("melee", melee, hit);
+		else
+			sites.WriteCall<Hit<0>>("melee", combatHit, hit);
 		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit);
 		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit);
 		sites.WriteCall<Reflect>("reflect", combatHit, doDamage);

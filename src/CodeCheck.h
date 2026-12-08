@@ -59,11 +59,7 @@ namespace CodeCheck
 				if (*clean) {
 					const auto site = *clean - delta;
 					const auto dst = CallTarget(site);
-					if (dst == callee) return site;
-					if (dst && foreign == Foreign::Chain) {
-						logger::info("CodeCheck: chaining call at RVA {:#x} to previous target {:#x}", site - base_, dst);
-						return site;
-					}
+					if (dst == callee || (dst && foreign == Foreign::Chain)) return site;
 					logger::warn("CodeCheck: incompatible call at RVA {:#x}; hook skipped", site - base_);
 					return 0;
 				}
@@ -73,10 +69,24 @@ namespace CodeCheck
 		}
 
 		template <class Hook>
+		void WriteCallAt(const char* name, std::uintptr_t site, std::uintptr_t callee) const
+		{
+			const auto dst = CallTarget(site);
+			if (!dst) {
+				logger::warn("Floating Damage: {} at RVA {:#x}: expected E8, found {:02x}; hook skipped",
+					name, site - base_, *reinterpret_cast<const std::uint8_t*>(site));
+				return;
+			}
+			Hook::original = SKSE::GetTrampoline().write_call<5>(site, Hook::Run);
+			logger::info("Floating Damage: {} at RVA {:#x}: {} target {:#x}", name, site - base_,
+				dst == callee ? "vanilla" : "chained previous", dst);
+		}
+
+		template <class Hook>
 		void WriteCall(const char* name, std::uintptr_t caller, std::uintptr_t callee, std::uintptr_t end = 0) const
 		{
 			if (const auto site = FindCall(caller, callee, Foreign::Chain, end))
-				Hook::original = SKSE::GetTrampoline().write_call<5>(site, Hook::Run);
+				WriteCallAt<Hook>(name, site, callee);
 			else
 				logger::warn("Floating Damage: {} call unavailable; hook skipped", name);
 		}
