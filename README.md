@@ -100,3 +100,7 @@ To stage the DLL, matching PDB and runtime assets into a separate mod directory,
 - **SkyrimThiago** for creating SKSE Menu Framework.
 
 Created by the **STB Team**.
+
+## License
+
+The project's original source code is licensed under the [MIT License](LICENSE). Third-party components remain subject to their respective licenses.
