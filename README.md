@@ -9,10 +9,10 @@ Do not enable alongside the integrated STB widget or Floating Damage V2: they us
 Select **Font**, **Motion**, **Enemy placement** or **Player placement** under **STB Floating Damage** in SKSE Menu Framework 3. The **Font** card renders the selected embedded SWF glyphs with antialiasing at the card's framebuffer size. For an unsupported font format, **Test on HUD** shows a sample through Scaleform. The preview reflects the settings but does not edit them. Changes apply immediately. The buttons below each page save settings, restore defaults or rescan fonts and icons. Without the framework, edit `Data/SKSE/Plugins/STBFloatingDamage.ini`.
 
 Icon selectors show a thumbnail beside the selected DDS and each option when a matching PNG is available.
-The **Icons and outlines** preview shows an enlarged sample and, when an outline is enabled, the same sample without outlines for comparison.
+The **Icons and outlines** preview shows one enlarged sample with the current text and icon outline settings.
 In **Damage and healing types**, turn off **Tint type icons with the final number color** to set icon colors individually.
 In **Headshot integration**, **Recolor the damage type icon** overrides the icon color without changing the number or hit-location tag. Turn it off to use the regular icon color settings.
-**Block** and **Sneak** have separate pages; their shared tag placement is under **Icons and outlines**.
+**Block**, **Sneak** and **Critical hits** each have their own **Label position**. Block and sneak tags can appear below the number or on either side; CRIT can appear inline or on either side. Side labels have their own alignment. Automatic critical alignment uses the bottom edge unless a block or sneak tag already occupies it on the same side. Existing settings and presets keep their previous placement when loaded.
 
 The placement preview follows the selected page. **Test on HUD** uses the player's incoming color, size, animation and camera-dependent placement when previewing the player.
 

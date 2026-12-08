@@ -125,12 +125,26 @@ namespace Settings::Store
 	{
 		Transfer<true> writer{ file, section, {} };
 		Fields::Visit(writer, s);
+		if (writer.valid) {
+			for (auto key : { "TagsRight", "TagsLeft", "TagsVAlign" }) file.Delete(section, key);
+		}
 		return writer.valid;
 	}
 	inline void ReadSection(CSimpleIniA& file, const char* section, FloatingDamageSettings& settings)
 	{
 		if (!file.SectionExists(section)) return;
 		Transfer<false> reader{ file, section, {} };
+		// Старые ключи дают начальные значения; новые поля в той же секции имеют приоритет.
+		if (file.GetValue(section, "TagsRight") || file.GetValue(section, "TagsLeft")) {
+			for (auto place : { &settings.BlockPlace, &settings.SneakPlace, &settings.CritPlace }) {
+				const bool side = file.GetBoolValue(section, "TagsRight", *place != 0);
+				const bool left = file.GetBoolValue(section, "TagsLeft", *place == 2);
+				*place = side ? (left ? 2 : 1) : 0;
+			}
+			settings.CritVAlign = -1;
+		}
+		reader.Number("TagsVAlign", settings.BlockVAlign, 0, 1);
+		reader.Number("TagsVAlign", settings.SneakVAlign, 0, 1);
 		Fields::Visit(reader, settings);
 	}
 

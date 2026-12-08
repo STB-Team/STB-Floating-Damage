@@ -17,6 +17,8 @@ namespace Settings::Fields
 	inline constexpr const char* valign[]{ "Center", "Top", "Bottom" };
 	inline constexpr const char* sides[]{ "Left", "Right" };
 	inline constexpr const char* places[]{ "Below", "Right", "Left" };
+	inline constexpr const char* critPlaces[]{ "Inline", "Right", "Left" };
+	inline constexpr const char* critEdges[]{ "Automatic", "Top", "Bottom" };
 
 	// UI, INI and presets traverse the same fields and bounds. Storage visitors always
 	// visit conditional fields, even when their parent switch is currently off.
@@ -119,10 +121,6 @@ namespace Settings::Fields
 			if (v.When(s.OutlineText)) { FD_FLOAT(OutlineBlur, "Text outline width", 0.5f, 8.f); FD_FLOAT(OutlineStrength, "Text outline strength", 0.5f, 10.f); }
 			FD_BOOL(OutlineIcons, "Outline icons");
 			if (v.When(s.OutlineIcons)) { FD_FLOAT(IconOutlineBlur, "Icon outline width", 0.5f, 8.f); FD_FLOAT(IconOutlineStrength, "Icon outline strength", 0.5f, 10.f); }
-			v.Divider();
-			FD_BOOL(TagsRight, "Place tags beside the number instead of below");
-			if (v.When(s.TagsRight)) { FD_BOOL(TagsLeft, "Place side tags on the left"); FD_CHOICE(TagsVAlign, "Side tag alignment", edges, 0); }
-			v.Note("These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.");
 		}
 		if (v.Group(Page::Critical)) {
 			FD_BOOL(ShowCritMult, "Show critical label");
@@ -135,6 +133,11 @@ namespace Settings::Fields
 			FD_FLOAT(CriticalScale, "Critical number size multiplier", 0.3f, 4.f);
 			FD_FLOAT(CritPopScale, "Critical starting size", 1.f, 3.f); FD_BOOL(CritRecolor, "Use a distinct number color for criticals");
 			if (v.When(s.CritRecolor)) FD_COLOR(CritColor, "Critical number color");
+			if (v.When(s.ShowCritMult)) {
+				v.Divider();
+				FD_CHOICE(CritPlace, "Label position", critPlaces, 0);
+				if (v.When(s.CritPlace != 0)) FD_CHOICE(CritVAlign, "Tag alignment", critEdges, -1);
+			}
 		}
 		if (v.Group(Page::Power)) {
 			FD_FLOAT(PowerScale, "Power attack size multiplier", 1.f, 3.f); FD_FLOAT(PowerPopScale, "Power attack starting size", 1.f, 3.f);
@@ -149,7 +152,12 @@ namespace Settings::Fields
 			FD_FLOAT(prefix##Scale, name " number size", 0.3f, 3.f); FD_BOOL(prefix##Recolor, "Recolor " name " numbers"); \
 			if (v.When(s.prefix##Recolor)) FD_COLOR(prefix##NumberColor, name " number color"); \
 			FD_BOOL(prefix##IconRecolor, "Recolor the damage type icon on " name); \
-			if (v.When(s.prefix##IconRecolor)) FD_COLOR(prefix##KindIconColor, name " damage icon color")
+			if (v.When(s.prefix##IconRecolor)) FD_COLOR(prefix##KindIconColor, name " damage icon color"); \
+			if (v.When(s.show)) { \
+				v.Divider(); \
+				FD_CHOICE(prefix##Place, "Label position", places, 0); \
+				if (v.When(s.prefix##Place != 0)) FD_CHOICE(prefix##VAlign, "Tag alignment", edges, 0); \
+			}
 		if (v.Group(Page::Block)) {
 			FD_TAG(Block, ShowBlockTag, "block");
 		}

@@ -111,10 +111,9 @@ Power attack size multiplier	Множитель размера чисел уро
 Power attack starting size	Начальный размер чисел урона силовой атаки
 Use a distinct number color for power attacks	Отдельный цвет чисел урона силовой атаки
 Power attack color	Цвет чисел урона силовой атаки
-Place tags beside the number instead of below	Размещать метки сбоку от числа, а не под ним
-Place side tags on the left	Размещать боковые метки слева
-Side tag alignment	Выравнивание боковых меток
-These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.	Эти настройки меняют положение меток блока и скрытной атаки, если они включены. У меток попадания в голову свои настройки положения.
+Label position	Положение метки
+Inline	В строке с числом
+Automatic	Автоматически
 block	Блок
 Show block tag	Показывать метку блока
 block tag icon (none = text)	Иконка метки блока (если нет, то текст)
@@ -190,7 +189,6 @@ Rescan fonts and icons	Обновить список шрифтов и знач�
 Unsaved changes are active now. Save to keep them after exit.	Изменения уже действуют. Сохраните их, чтобы они не сбросились после выхода.
 Type	Тип
 Preview	Предпросмотр
-Without outlines	Без обводки
 Block	Блок
 Sneak	Скрытная атака
 Test on HUD	Проверить на HUD
