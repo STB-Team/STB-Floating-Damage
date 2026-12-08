@@ -65,10 +65,26 @@ Damage from running out of air underwater is grouped as **Drowning**. Its bubble
 
 ## Building
 
-Use MSVC x64 with C++23, CMake 3.28+ and vcpkg. Set `CommonLibSSEPath_NG` to the same CommonLibSSE-NG checkout used by STB Projectile Control, with AE 1.7 classification and Address Library format 5 support. With `VCPKG_ROOT` set, from PowerShell:
+Requirements: MSVC x64 with C++23 support, CMake 3.28+, [vcpkg](https://github.com/microsoft/vcpkg), [CommonLibSSE-NG (Fallen01135 fork)](https://github.com/Fallen01135/CommonLibSSE-NG) and [rapidcsv](https://github.com/d99kris/rapidcsv).
+
+Use the following tested CommonLibSSE-NG revision, which includes Skyrim AE 1.7 runtime support and Address Library format 5 support.
+
+From the repository root in PowerShell, with `VCPKG_ROOT` set to your vcpkg installation:
 
 ```powershell
-cmake -S . -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static "-DCommonLibSSEPath_NG=$env:CommonLibSSEPath_NG"
+git clone https://github.com/Fallen01135/CommonLibSSE-NG.git ../CommonLibSSE-NG
+git -C ../CommonLibSSE-NG checkout 42114d374b755c6d1ce1fa24a4cac0d84065eba7
+git clone https://github.com/d99kris/rapidcsv.git ../rapidcsv
+git -C ../rapidcsv checkout 03133b59e17ca92ecf886b611d87a03ad2bb2a8f
+
+$commonLib = (Resolve-Path ../CommonLibSSE-NG).Path
+$rapidcsv = (Resolve-Path ../rapidcsv/src).Path
+
+cmake -S . -B build -A x64 `
+    "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+    -DVCPKG_TARGET_TRIPLET=x64-windows-static `
+    "-DCommonLibSSEPath_NG=$commonLib" `
+    "-DRAPIDCSV_INCLUDE_DIRS=$rapidcsv"
 cmake --build build --config Release --target STB_FloatingDamage
 cpack --config build/CPackConfig.cmake -C Release -B package
 ```
