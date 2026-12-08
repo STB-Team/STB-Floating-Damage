@@ -1,8 +1,33 @@
 # STB Floating Damage
 
-Standalone floating combat text for **Skyrim SE 1.5.97 and AE 1.6.x / 1.7.x**, with one DLL for Steam and GOG. Install the SKSE64 and Address Library that match your exact runtime. No ESP, SkyUI, PrismaUI or STB installation required. SKSE Menu Framework is optional. Skyrim VR is not supported.
+![STB Floating Damage showcase](docs/cover.jpg)
 
-Do not enable alongside the integrated STB widget or Floating Damage V2: they use the same Scaleform menu. With `STB.dll` loaded, the standalone plugin intentionally stays inactive. Archery Locational Damage can send its notifications to this menu. The SKSE log directory contains `STB_FloatingDamage.log`.
+Highly customizable, standalone floating combat text for Skyrim Special Edition and Anniversary Edition. Choose how damage, healing and special hits appear on the HUD, with independent controls for the player and enemies.
+
+## Features
+
+- Distinct colors and icons for physical, elemental and other damage types, healing and damage reflection.
+- Indicators for critical hits, blocks, sneak attacks and supported locational hits.
+- Customizable fonts, colors, icons, outlines, animations, size, opacity and placement.
+- Separate settings for incoming and outgoing damage, first-person placement and distance scaling.
+- Four built-in presets, custom preset creation and live in-game previews.
+- English and Russian in-game configuration.
+
+## Requirements and installation
+
+- [Skyrim Script Extender (SKSE64)](https://skse.silverlock.org/)
+- [Address Library for SKSE Plugins](https://www.nexusmods.com/skyrimspecialedition/mods/32444)
+- [SKSE Menu Framework](https://www.nexusmods.com/skyrimspecialedition/mods/120352) (optional, for in-game configuration)
+
+Install the SKSE and Address Library versions that match your Skyrim runtime. Use your mod manager of choice to install the mod, then launch the game through SKSE.
+
+No ESP, SkyUI, PrismaUI or STB installation required.
+
+## Compatibility
+
+Supports **Skyrim SE 1.5.97 and AE 1.6.x / 1.7.x**, with one DLL for Steam and GOG. Tested on SE 1.5.97 and AE 1.7.104. Skyrim VR is not supported.
+
+Do not enable alongside the integrated STB widget or [Floating Damage](https://www.nexusmods.com/skyrimspecialedition/mods/14332): they use the same Scaleform menu. With `STB.dll` loaded, the standalone plugin intentionally stays inactive. [Archery Locational Damage](https://www.nexusmods.com/skyrimspecialedition/mods/63863) can send its notifications to this menu. The SKSE log directory contains `STB_FloatingDamage.log`.
 
 ## In-game settings
 
@@ -51,3 +76,13 @@ cpack --config build/CPackConfig.cmake -C Release -B package
 ```
 
 To stage the DLL, matching PDB and runtime assets into a separate mod directory, use `cmake --install build --config Release --prefix "<mod directory>"`. This does not edit any mod-manager profile. Third-party notices are embedded as named `RCDATA` resources in `STB_FloatingDamage.dll`; no documentation directory is installed.
+
+## Credits and thanks
+
+- **Felisky384** for creating the original [Floating Damage](https://www.nexusmods.com/skyrimspecialedition/mods/14332) mod, which inspired this project.
+- **SKSE Team** for Skyrim Script Extender.
+- **CommonLibSSE-NG contributors**.
+- **meh321** for Address Library for SKSE Plugins.
+- **SkyrimThiago** for creating SKSE Menu Framework.
+
+Created by the **STB Team**.
