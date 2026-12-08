@@ -25,7 +25,7 @@ Install the SKSE and Address Library versions that match your Skyrim runtime. Us
 
 Supports **Skyrim SE 1.5.97 and AE 1.6.x / 1.7.x**, with one DLL for Steam and GOG. Tested on SE 1.5.97 and AE 1.7.104. Skyrim VR is not supported.
 
-Do not enable alongside the integrated STB widget or [Floating Damage](https://www.nexusmods.com/skyrimspecialedition/mods/14332): they use the same Scaleform menu. With `STB.dll` loaded, the standalone plugin intentionally stays inactive. [Archery Locational Damage](https://www.nexusmods.com/skyrimspecialedition/mods/63863) can send its notifications to this menu. The SKSE log directory contains `STB_FloatingDamage.log`.
+Do not use alongside the original [Floating Damage](https://www.nexusmods.com/skyrimspecialedition/mods/14332) mod.
 
 ## In-game settings
 
