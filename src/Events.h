@@ -1,6 +1,6 @@
 #pragma once
 namespace Events
 {
-	bool Install();
+	void Install();
 	void ClearHits();
 }

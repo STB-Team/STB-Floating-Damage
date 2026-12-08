@@ -4,8 +4,7 @@
 #include "FloatingDamageBridge.h"
 
 #include <cmath>
-#include <cstring>
-#include <Windows.h>
+#include "CodeCheck.h"
 
 namespace Events
 {
@@ -87,6 +86,7 @@ namespace Events
 		RangedHits rangedHits;
 
 		using HitFn = void(Actor*, HitData&);
+		template <int Site>
 		struct Hit
 		{
 			static inline REL::Relocation<HitFn> original;
@@ -258,34 +258,6 @@ namespace Events
 			static void Install() { original = REL::Relocation<std::uintptr_t>(T::VTABLE[4]).write_vfunc(0x0B, Run); }
 		};
 
-		bool IsCall(std::uintptr_t site, std::uintptr_t target)
-		{
-			if (*reinterpret_cast<const std::uint8_t*>(site) != 0xE8) return false;
-			std::int32_t offset;
-			std::memcpy(&offset, reinterpret_cast<const void*>(site + 1), sizeof(offset));
-			return site + 5 + offset == target;
-		}
-
-		// Relocations identify functions, not instructions. Accept exactly one direct
-		// call to the known callee inside the caller's own x64 unwind range.
-		std::uintptr_t FindCall(std::uintptr_t caller, std::uintptr_t callee, std::uintptr_t end = 0)
-		{
-			if (!end) {
-				DWORD64 base{};
-				const auto* entry = ::RtlLookupFunctionEntry(caller, &base, nullptr);
-				if (!entry || base + entry->BeginAddress != caller) return 0;
-				end = base + entry->EndAddress;
-			}
-			if (end <= caller || end - caller > 0x4000) return 0;
-			std::uintptr_t match{};
-			for (auto site = caller; site + 5 <= end; ++site) {
-				if (!IsCall(site, callee)) continue;
-				if (match) return 0;
-				match = site;
-			}
-			return match;
-		}
-
 		struct Reflect
 		{
 			static inline REL::Relocation<void(Actor*, float, Actor*, bool)> original;
@@ -319,40 +291,35 @@ namespace Events
 		rangedHits.hits.clear();
 	}
 
-	bool Install()
+	void Install()
 	{
 		const auto hit = RELOCATION_ID(37633, 38586).address();
 		const auto damage = RELOCATION_ID(37523, 38468).address();
 		const auto combatHit = RELOCATION_ID(37673, 38627).address();
 		const auto doDamage = RELOCATION_ID(36345, 37335).address();
-		const auto melee = FindCall(combatHit, hit);
-		const auto projectile = FindCall(RELOCATION_ID(42943, 44123).address(), hit);
-		const auto projectileOther = FindCall(RELOCATION_ID(43013, 44204).address(), hit);
-		const auto reflect = FindCall(combatHit, doDamage);
-		// DoDamage has multiple unwind ranges. Its next Address Library function
-		// bounds the entire body, including the health write outside the first range.
-		const auto fallOrSpell = FindCall(doDamage, damage, RELOCATION_ID(36346, 37336).address());
-		const auto hitDamage = FindCall(hit, damage);
-		if (!melee || !projectile || !projectileOther || !reflect || !fallOrSpell || !hitDamage) {
-			logger::error("Unexpected combat calls (melee={}, projectile={}, projectile2={}, reflect={}, damage={}, hit damage={})",
-				melee != 0, projectile != 0, projectileOther != 0, reflect != 0, fallOrSpell != 0, hitDamage != 0);
-			return false;
-		}
-		auto& trampoline = SKSE::GetTrampoline();
-		Hit::original = trampoline.write_call<5>(melee, Hit::Run);
-		trampoline.write_call<5>(projectile, Hit::Run);
-		trampoline.write_call<5>(projectileOther, Hit::Run);
-		Reflect::original = trampoline.write_call<5>(reflect, Reflect::Run);
-		Damage<0>::original = trampoline.write_call<5>(fallOrSpell, Damage<0>::Run);
-		Damage<1>::original = trampoline.write_call<5>(hitDamage, Damage<1>::Run);
+		const CodeCheck::CallSites sites(REL::Module::get().base());
+		// CombatHit → DoHitMe: lea rdx, [rsp + HitData]; mov rcx, rdi; call.
+		// Для других сборок AE подтверждаем раскладку по аргументам, даже если цель уже заменена.
+		const bool ae = REL::Module::IsAE();
+		const auto melee = combatHit + (ae ? 0x4A8 : 0x3C0);
+		constexpr std::uint8_t aeSetup[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
+		if (!ae || REL::Module::get().version() == REL::Version{ 1, 7, 104, 0 } ||
+			std::memcmp(reinterpret_cast<const void*>(melee - sizeof(aeSetup)), aeSetup, sizeof(aeSetup)) == 0)
+			sites.WriteCallAt<Hit<0>>("melee", melee, hit);
+		else
+			sites.WriteCall<Hit<0>>("melee", combatHit, hit);
+		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit);
+		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit);
+		sites.WriteCall<Reflect>("reflect", combatHit, doDamage);
+		// Запись здоровья в DoDamage лежит за пределами первого диапазона unwind.
+		sites.WriteCall<Damage<0>>("damage", doDamage, damage, RELOCATION_ID(36346, 37336).address());
+		sites.WriteCall<Damage<1>>("hit damage", hit, damage);
 		// После расчета урона от нехватки воздуха. Другой вызов DoDamage в Actor::Update — не утопление.
-		const auto breath = FindCall(RELOCATION_ID(36357, 37348).address(), RELOCATION_ID(25898, 26480).address());
-		const auto drowning = breath ? FindCall(breath + 5, doDamage, breath + 0x30) : 0;
-		if (drowning) {
-			Drowning::original = trampoline.write_call<5>(drowning, Drowning::Run);
-		} else {
-			logger::warn("Floating Damage: drowning call not found; other damage types are unaffected");
-		}
+		const auto breath = sites.FindCall(RELOCATION_ID(36357, 37348).address(), RELOCATION_ID(25898, 26480).address(), CodeCheck::Foreign::Skip);
+		if (breath)
+			sites.WriteCall<Drowning>("drowning", breath + 5, doDamage, breath + 0x30);
+		else
+			logger::warn("Floating Damage: drowning anchor unavailable; hook skipped");
 		Modify<ValueModifierEffect>::Install();
 		Modify<DualValueModifierEffect>::Install();
 		Modify<PeakValueModifierEffect>::Install();
@@ -362,6 +329,5 @@ namespace Events
 		AbsorbSpell<Character>::Install();
 		AbsorbSpell<PlayerCharacter>::Install();
 		ScriptEventSourceHolder::GetSingleton()->AddEventSink<TESHitEvent>(&rangedHits);
-		return true;
 	}
 }

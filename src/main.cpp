@@ -29,10 +29,7 @@ namespace
 			return;
 		}
 		SKSE::AllocTrampoline(4096);
-		if (!Events::Install()) {
-			logger::error("Damage events unavailable; widget disabled");
-			return;
-		}
+		Events::Install();
 		Localization::Load();
 		FloatingDamageUI::Initialize();
 		Settings::Initialize();
