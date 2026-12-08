@@ -1086,9 +1086,9 @@ namespace FloatingDamageUI
 		}
 
 		// Метки сбоку от числа — одной строкой: «В голову» (a_withLoc), дальше блок или скрытная атака.
-		std::string SideHtml(const Popup& a_popup, const FloatingDamageSettings& s, float a_size, bool a_withLoc)
+		std::string SideHtml(const Popup& a_popup, const FloatingDamageSettings& s, float a_size, bool a_withLoc, bool left)
 		{
-			std::string html = std::format("<p align='{}'><font face='{}' size='{}'>", s.TagsLeft ? "right" : "left", s.FontFace,
+			std::string html = std::format("<p align='{}'><font face='{}' size='{}'>", left ? "right" : "left", s.FontFace,
 				Px(a_size * 0.6f));
 			bool first = true;
 			const auto separate = [&] {
@@ -1252,14 +1252,15 @@ namespace FloatingDamageUI
 				const float mainHeight = size * 1.2f;
 				const bool hasLoc = HasLoc(popup);
 				const bool hasSide = !popup.tags.empty();
+				const int tagPlace = !hasSide ? 0 : popup.blockTag ? s.BlockPlace : s.SneakPlace;
+				const int tagAlign = popup.blockTag ? s.BlockVAlign : s.SneakVAlign;
+				const bool tagLeft = tagPlace == 2;
 				// «В голову» там же, где другие метки, — с ними в один ряд, в их поле.
 				const bool locWithTags = hasLoc && hasSide &&
-				                         (s.TagsRight ? s.LocationalPlace != 0 && (s.LocationalPlace == 2) == s.TagsLeft &&
-															(s.LocationalVAlign == 1) == (s.TagsVAlign == 1) :
-														s.LocationalPlace == 0);
+				                         s.LocationalPlace == tagPlace && (!tagPlace || s.LocationalVAlign == tagAlign);
 				const bool locBelow = hasLoc && !locWithTags && s.LocationalPlace == 0;
 				const float locBelowHeight = locBelow ? LocHeight(popup, s, size, false) : 0.0f;
-				const float extraHeight = s.TagsRight || popup.tags.empty() ? 0.0f :
+				const float extraHeight = tagPlace || !hasSide ? 0.0f :
 				                          locWithTags ? std::max(size * 0.75f, LocHeight(popup, s, size, true)) :
 				                                        size * 0.75f;
 				const float yMain = rect.top + ny * height - (offY + popup.stack * s.FontSize * 1.15f) * rem + my * s.Rise * rem -
@@ -1273,10 +1274,10 @@ namespace FloatingDamageUI
 				slot.main.SetTextHTML(MainHtml(popup, s, size).c_str());
 				// Поле цифр центрируется независимо от ширины текста; ширина нужна соседним элементам.
 				const bool iconShown = !popup.icon.empty() && !popup.text.empty();
-				const bool needDigitsWidth = popup.crit || (s.TagsRight && hasSide) || (hasLoc && !locWithTags && !locBelow) || iconShown;
+				const bool needDigitsWidth = popup.crit || tagPlace || (hasLoc && !locWithTags && !locBelow) || iconShown;
 				const float digitsWidth = needDigitsWidth ? fieldTextWidth(slot.main, size) : 0.0f;
 				// Множитель в строке с числом — своим полем справа от цифр, вся пара по центру.
-				const bool critInline = popup.crit && !s.TagsRight;
+				const bool critInline = popup.crit && s.CritPlace == 0;
 				float critInlineWidth = 0.0f;
 				if (critInline) {
 					slot.crit.SetTextHTML(CritHtml(popup, s, size, "left").c_str());
@@ -1299,7 +1300,7 @@ namespace FloatingDamageUI
 					slot.crit.SetDisplayInfo(info);
 				}
 
-				if (!s.TagsRight && extraHeight > 0.0f) {
+				if (extraHeight > 0.0f) {
 					slot.extra.SetTextHTML(ExtraHtml(popup, s, size, locWithTags).c_str());
 					GFxValue::DisplayInfo info;
 					info.SetPosition(x - kFieldWidth * 0.5f, yMain + mainHeight + locBelowHeight);
@@ -1333,31 +1334,33 @@ namespace FloatingDamageUI
 				// Сколько уже занято у каждого края колонки: [слева/справа][верх/низ]. Метка «В голову» с той же стороны
 				// и у того же края встает следом, а не поверх.
 				float used[2][2]{};
-				const bool tagsBottom = s.TagsVAlign == 1;
-				if (s.TagsRight && hasSide) {
-					slot.extra.SetTextHTML(SideHtml(popup, s, size, locWithTags).c_str());
+				const bool tagsBottom = tagAlign == 1;
+				if (tagPlace) {
+					slot.extra.SetTextHTML(SideHtml(popup, s, size, locWithTags, tagLeft).c_str());
 					const float rowHeight = locWithTags ? std::max(SideHeight(popup, size), LocHeight(popup, s, size, true)) :
 					                                      SideHeight(popup, size);
 					GFxValue::DisplayInfo info;
-					info.SetPosition(sideFieldX(s.TagsLeft),
+					info.SetPosition(sideFieldX(tagLeft),
 						tagsBottom ? digitsBottom - kGutter - rowHeight * 0.9f : topFieldY(rowHeight));
 					info.SetAlpha(RowIsIcons(popup, locWithTags) ? iconOpacity : opacity);
 					info.SetVisible(true);
 					slot.extra.SetDisplayInfo(info);
-					used[s.TagsLeft][tagsBottom] += rowHeight;
+					used[tagLeft][tagsBottom] += rowHeight;
 				}
-				if (s.TagsRight && popup.crit) {
-					slot.crit.SetTextHTML(CritHtml(popup, s, size, s.TagsLeft ? "right" : "left").c_str());
-					const bool critBottom = !(tagsBottom && hasSide);
+				if (s.CritPlace != 0 && popup.crit) {
+					const bool critLeft = s.CritPlace == 2;
+					slot.crit.SetTextHTML(CritHtml(popup, s, size, critLeft ? "right" : "left").c_str());
+					const bool critBottom = s.CritAtBottom(tagPlace, tagAlign);
+					const float taken = used[critLeft][critBottom];
 					GFxValue::DisplayInfo info;
-					info.SetPosition(sideFieldX(s.TagsLeft) + s.CritMultOffsetX * rem,
-						(critBottom ? yMain + mainHeight - size * s.CritMultScale * 1.2f :
-						              topFieldY(size * s.CritMultScale * 1.2f)) -
+					info.SetPosition(sideFieldX(critLeft) + s.CritMultOffsetX * rem,
+						(critBottom ? yMain + mainHeight - size * s.CritMultScale * 1.2f + taken :
+						              topFieldY(size * s.CritMultScale * 1.2f, taken)) -
 							s.CritMultOffsetY * rem);
 					info.SetAlpha(critOpacity);
 					info.SetVisible(true);
 					slot.crit.SetDisplayInfo(info);
-					used[s.TagsLeft][critBottom] += size * s.CritMultScale * 1.2f;
+					used[critLeft][critBottom] += size * s.CritMultScale * 1.2f;
 				} else if (!critInline)
 					HideField(slot.crit);
 				if (hasLoc && !locWithTags) {

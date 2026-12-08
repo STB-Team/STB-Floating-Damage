@@ -81,7 +81,7 @@ namespace Settings::Menu
 
 	struct Preview
 	{
-		enum class Mode { Normal, Gallery, WithoutOutlines };
+		enum class Mode { Normal, Gallery };
 
 		int kind{};
 		bool player{}, critical{}, blocked{}, sneak{}, power{};
@@ -90,7 +90,6 @@ namespace Settings::Menu
 		{
 			using namespace Gui;
 			const bool gallery = mode == Mode::Gallery;
-			const bool outlines = mode != Mode::WithoutOutlines;
 			const auto damageKind = static_cast<FloatingDamageBridge::Kind>(kind);
 			const bool gain = FloatingDamageBridge::IsGain(damageKind);
 			const bool playerPlacement = page == Fields::Page::PlayerPlacement;
@@ -144,19 +143,19 @@ namespace Settings::Menu
 					else
 						Draw::AddText(draw, GetFont(), em, pos, ink, sample);
 				};
-				if (outlines && s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
+				if (s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
 				silhouette(at, Ink(color, opacity));
 			};
 			const auto drawIcon = [&](ImTextureID texture, ImVec2 at, float side, std::uint32_t color, float opacity) {
 				const auto silhouette = [&](ImVec2 pos, ImU32 ink) {
 					Draw::AddImage(draw, texture, pos, { pos.x + side, pos.y + side }, { 0, 0 }, { 1, 1 }, ink);
 				};
-				if (outlines && s.OutlineIcons) DrawOutline(at, s.IconOutlineBlur, s.IconOutlineStrength, opacity, silhouette);
+				if (s.OutlineIcons) DrawOutline(at, s.IconOutlineBlur, s.IconOutlineStrength, opacity, silhouette);
 				silhouette(at, Ink(color, opacity));
 			};
 			const auto drawLabel = [&](const char* text, ImVec2 at, float em, std::uint32_t color, float opacity) {
 				const auto silhouette = [&](ImVec2 pos, ImU32 ink) { Draw::AddText(draw, GetFont(), em, pos, ink, text); };
-				if (outlines && s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
+				if (s.OutlineText) DrawOutline(at, s.OutlineBlur, s.OutlineStrength, opacity, silhouette);
 				silhouette(at, Ink(color, opacity));
 			};
 			const auto textExtent = [](const char* text, float em) {
@@ -240,9 +239,16 @@ namespace Settings::Menu
 					else right = std::max(right, x + side);
 				}
 			}
-			if (critical && s.ShowCritMult)
-				drawLabel(Localization::Text("CRIT"), { at.x + extent.x + 3.f + s.CritMultOffsetX * rem, at.y - s.CritMultOffsetY * rem },
-					textSize * s.CritMultScale, s.CritMultNumberColor ? color : s.CritMultColor, s.CritMultOpacity * alpha);
+			if (critical && s.ShowCritMult) {
+				const char* label = Localization::Text("CRIT");
+				const float em = textSize * s.CritMultScale;
+				const auto labelSize = textExtent(label, em);
+				const float x = s.CritPlace == 2 ? left - labelSize.x - 3.f :
+					(s.CritPlace == 1 ? right : at.x + extent.x) + 3.f;
+				const float y = s.CritPlace == 0 || s.CritAtBottom(0, 0) ? at.y + extent.y - labelSize.y : at.y;
+				drawLabel(label, { x + s.CritMultOffsetX * rem, y - s.CritMultOffsetY * rem }, em,
+					s.CritMultNumberColor ? color : s.CritMultColor, s.CritMultOpacity * alpha);
+			}
 			const auto drawTag = [&](const std::string& icon, const char* text, float iconEm, float textEm,
 				std::uint32_t iconColor, std::uint32_t textColor, int place, int align, const ImVec2* separate = nullptr) {
 				const bool useIcon = !icon.empty();
@@ -259,13 +265,12 @@ namespace Settings::Menu
 				else
 					drawLabel(text, pos, textEm, textColor, s.Opacity * alpha);
 			};
-			const int tagPlace = s.TagsRight ? (s.TagsLeft ? 2 : 1) : 0;
 			if (blocked && s.ShowBlockTag) {
 				drawTag(s.BlockIcon, Localization::BlockTagText(s.BlockTag), textSize * s.BlockTagScale * 0.75f, textSize * s.BlockTagScale * 0.6f,
-					s.BlockIconTint ? s.BlockIconColor : 0xFFFFFFu, s.BlockColor, tagPlace, s.TagsVAlign);
+					s.BlockIconTint ? s.BlockIconColor : 0xFFFFFFu, s.BlockColor, s.BlockPlace, s.BlockVAlign);
 			} else if (sneak && s.ShowSneakTag) {
 				drawTag(s.SneakIcon, s.SneakTag.c_str(), textSize * s.SneakTagScale * 0.75f, textSize * s.SneakTagScale * 0.6f,
-					s.SneakIconTint ? s.SneakIconColor : 0xFFFFFFu, s.SneakColor, tagPlace, s.TagsVAlign);
+					s.SneakIconTint ? s.SneakIconColor : 0xFFFFFFu, s.SneakColor, s.SneakPlace, s.SneakVAlign);
 			}
 			if (headshot) {
 				const ImVec2 separate = project(s.LocationalAnchor, s.LocationalOffsetX, s.LocationalOffsetY, s.LocationalOffsetZ);

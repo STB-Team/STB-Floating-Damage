@@ -111,36 +111,35 @@ Power attack size multiplier	Power attack size multiplier
 Power attack starting size	Power attack starting size
 Use a distinct number color for power attacks	Use a distinct number color for power attacks
 Power attack color	Power attack color
-Place tags beside the number instead of below	Place tags beside the number instead of below
-Place side tags on the left	Place side tags on the left
-Side tag alignment	Side tag alignment
-These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.	These settings move the Block and Sneak tags when shown. Headshot tags have their own position settings.
-block	block
+Label position	Label position
+Inline	Inline
+Automatic	Automatic
+block	Block
 Show block tag	Show block tag
-block tag icon (none = text)	block tag icon (none = text)
+block tag icon (none = text)	Block tag icon (none = text)
 Tint block tag icon	Tint block tag icon
-block tag icon tint	block tag icon tint
-block tag text	block tag text
-block text color	block text color
-block tag size	block tag size
-block number size	block number size
+block tag icon tint	Block tag icon tint
+block tag text	Block tag text
+block text color	Block text color
+block tag size	Block tag size
+block number size	Block number size
 Recolor block numbers	Recolor block numbers
-block number color	block number color
+block number color	Block number color
 Recolor the damage type icon on block	Recolor the damage type icon on block
-block damage icon color	block damage icon color
-sneak	sneak
+block damage icon color	Block damage icon color
+sneak	Sneak
 Show sneak tag	Show sneak tag
-sneak tag icon (none = text)	sneak tag icon (none = text)
+sneak tag icon (none = text)	Sneak tag icon (none = text)
 Tint sneak tag icon	Tint sneak tag icon
-sneak tag icon tint	sneak tag icon tint
-sneak tag text	sneak tag text
-sneak text color	sneak text color
-sneak tag size	sneak tag size
-sneak number size	sneak number size
+sneak tag icon tint	Sneak tag icon tint
+sneak tag text	Sneak tag text
+sneak text color	Sneak text color
+sneak tag size	Sneak tag size
+sneak number size	Sneak number size
 Recolor sneak numbers	Recolor sneak numbers
-sneak number color	sneak number color
+sneak number color	Sneak number color
 Recolor the damage type icon on sneak	Recolor the damage type icon on sneak
-sneak damage icon color	sneak damage icon color
+sneak damage icon color	Sneak damage icon color
 These controls style hit-location messages from Archery Locational Damage. They do not add headshot detection to vanilla Skyrim.	These controls style hit-location messages from Archery Locational Damage. They do not add headshot detection to vanilla Skyrim.
 Show hit-location tags	Show hit-location tags
 Headshot icon (none = text)	Headshot icon (none = text)
@@ -190,7 +189,6 @@ Rescan fonts and icons	Rescan fonts and icons
 Unsaved changes are active now. Save to keep them after exit.	Unsaved changes are active now. Save to keep them after exit.
 Type	Type
 Preview	Preview
-Without outlines	Without outlines
 Block	Block
 Sneak	Sneak
 Test on HUD	Test on HUD

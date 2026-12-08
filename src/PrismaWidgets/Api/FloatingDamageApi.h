@@ -90,11 +90,13 @@ namespace PrismaWidgets::Api
 		std::uint32_t PowerColor{ 0xFFC04D };
 
 		// Метки
-		// Метки (блок, скрытная атака, «В голову») справа от числа по его верху, множитель крита — справа снизу;
-		// иначе метки строками под числом, множитель — рядом с числом
-		bool TagsRight{ false };  // сбоку от числа (имя ключа INI осталось от «справа»)
-		bool TagsLeft{ false };   // сбоку — слева от числа
-		int TagsVAlign{ 0 };      // сбоку: 0 по верху цифр, 1 по низу; множитель крита — у другого края
+		// 0 — под числом (CRIT: в строке), 1 — справа, 2 — слева.
+		int BlockPlace{}, SneakPlace{}, CritPlace{};
+		int BlockVAlign{}, SneakVAlign{}, CritVAlign{ -1 };  // CRIT: -1 сохраняет автоматический выбор свободного края
+		bool CritAtBottom(int otherPlace, int otherAlign) const
+		{
+			return CritVAlign < 0 ? !(otherPlace == CritPlace && otherAlign == 1) : CritVAlign == 1;
+		}
 		bool ShowBlockTag{ true };
 		std::string BlockTag{ "Block" };
 		bool ShowSneakTag{ true };
