@@ -14,9 +14,13 @@ namespace
 		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* event,
 			RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
 		{
-			// При coc из главного меню SKSE не присылает kPostLoadGame.
-			if (active && !loading && event && event->opening && event->menuName == RE::HUDMenu::MENU_NAME)
-				FloatingDamageUI::OnGameLoaded();
+			if (active && !loading && event) {
+				// При coc из главного меню SKSE не присылает kPostLoadGame.
+				if (event->opening && event->menuName == RE::HUDMenu::MENU_NAME)
+					FloatingDamageUI::OnGameLoaded();
+				else if (!event->opening && event->menuName == RE::LoadingMenu::MENU_NAME)
+					FloatingDamageUI::OnLoadingScreenClosed();
+			}
 			return RE::BSEventNotifyControl::kContinue;
 		}
 	};

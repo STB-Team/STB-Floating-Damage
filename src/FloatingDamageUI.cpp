@@ -1566,6 +1566,13 @@ namespace FloatingDamageUI
 		EnsureMenuOpen();
 	}
 
+	void OnLoadingScreenClosed()
+	{
+		const auto ui = UI::GetSingleton();
+		if (ui && ui->IsMenuOpen(HUDMenu::MENU_NAME) && !ui->IsMenuOpen(MainMenu::MENU_NAME))
+			EnsureMenuOpen();
+	}
+
 	void SetSettings(const FloatingDamageSettings& a_settings)
 	{
 		std::scoped_lock lock(settingsLock);
