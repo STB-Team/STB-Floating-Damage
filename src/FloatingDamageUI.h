@@ -8,6 +8,7 @@ namespace FloatingDamageUI
 	void Initialize();     // kDataLoaded: register the Scaleform menu.
 	void Reset();          // Discard transient world/preview state before a load or new game.
 	void OnGameLoaded();   // Open the menu after a successful load or new game.
+	void OnLoadingScreenClosed();
 	void Update(float delta);  // Main frame update, including menus.
 
 	void SetSettings(const PrismaWidgets::Api::FloatingDamageSettings& settings);
