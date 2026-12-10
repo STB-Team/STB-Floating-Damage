@@ -44,14 +44,8 @@ namespace CodeCheck
 
 		std::uintptr_t FindCall(std::uintptr_t caller, std::uintptr_t callee, Foreign foreign, std::uintptr_t end = 0) const
 		{
-			if (!end) {
-				DWORD64 base{};
-				const auto* entry = ::RtlLookupFunctionEntry(caller, &base, nullptr);
-				if (!entry || base + entry->BeginAddress != caller) return 0;
-				end = base + entry->EndAddress;
-			}
-			if (end <= caller || end - caller > 0x4000) return 0;
-			const auto size = end - caller;
+			const auto size = CallRangeSize(caller, end);
+			if (!size) return 0;
 			if (image_) {
 				const auto delta = reinterpret_cast<std::uintptr_t>(image_) - base_;
 				const auto clean = UniqueCall(caller + delta, size, callee + delta);
@@ -82,6 +76,28 @@ namespace CodeCheck
 				dst == callee ? "vanilla" : "chained previous", dst);
 		}
 
+		// Смещение подтверждено для конкретной версии; иначе ищем только ванильную цель в памяти.
+		template <class Hook>
+		void WriteCallInMemory(const char* name, std::uintptr_t caller, std::uintptr_t callee,
+			std::uintptr_t verifiedOffset, std::uintptr_t end = 0) const
+		{
+			if (verifiedOffset) {
+				WriteCallAt<Hook>(name, caller + verifiedOffset, callee);
+				return;
+			}
+			const auto size = CallRangeSize(caller, end);
+			if (!size) {
+				logger::warn("Floating Damage: {}: invalid call search range; hook skipped", name);
+				return;
+			}
+			const auto match = UniqueCall(caller, size, callee);
+			if (match && *match)
+				WriteCallAt<Hook>(name, *match, callee);
+			else
+				logger::warn("Floating Damage: {}: {} vanilla calls in memory and no verified offset; hook skipped",
+					name, match ? "no" : "multiple");
+		}
+
 		template <class Hook>
 		void WriteCall(const char* name, std::uintptr_t caller, std::uintptr_t callee, std::uintptr_t end = 0) const
 		{
@@ -92,6 +108,17 @@ namespace CodeCheck
 		}
 
 	private:
+		static std::uintptr_t CallRangeSize(std::uintptr_t caller, std::uintptr_t end)
+		{
+			if (!end) {
+				DWORD64 base{};
+				const auto* entry = ::RtlLookupFunctionEntry(caller, &base, nullptr);
+				if (!entry || base + entry->BeginAddress != caller) return 0;
+				end = base + entry->EndAddress;
+			}
+			return end > caller && end - caller <= 0x4000 ? end - caller : 0;
+		}
+
 		static std::optional<std::uintptr_t> UniqueCall(std::uintptr_t caller, std::uintptr_t size, std::uintptr_t callee)
 		{
 			std::uintptr_t match{};

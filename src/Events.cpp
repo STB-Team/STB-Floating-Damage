@@ -312,8 +312,13 @@ namespace Events
 		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit);
 		sites.WriteCall<Reflect>("reflect", combatHit, doDamage);
 		// Запись здоровья в DoDamage лежит за пределами первого диапазона unwind.
-		sites.WriteCall<Damage<0>>("damage", doDamage, damage, RELOCATION_ID(36346, 37336).address());
-		sites.WriteCall<Damage<1>>("hit damage", hit, damage);
+		const auto version = REL::Module::get().version();
+		struct HealthCallOffsets { std::uintptr_t damage, hit; };
+		const auto offsets = version == REL::Version{ 1, 5, 97, 0 } ? HealthCallOffsets{ 0x11D, 0x601 } :
+			version == REL::Version{ 1, 6, 1170, 0 } || version == REL::Version{ 1, 7, 104, 0 } ?
+				HealthCallOffsets{ 0x151, 0x70C } : HealthCallOffsets{};
+		sites.WriteCallInMemory<Damage<0>>("damage", doDamage, damage, offsets.damage, RELOCATION_ID(36346, 37336).address());
+		sites.WriteCallInMemory<Damage<1>>("hit damage", hit, damage, offsets.hit);
 		// После расчета урона от нехватки воздуха. Другой вызов DoDamage в Actor::Update — не утопление.
 		const auto breath = sites.FindCall(RELOCATION_ID(36357, 37348).address(), RELOCATION_ID(25898, 26480).address(), CodeCheck::Foreign::Skip);
 		if (breath)
