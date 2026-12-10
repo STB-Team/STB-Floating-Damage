@@ -316,29 +316,14 @@ namespace Events
 		const auto doDamage = RELOCATION_ID(36345, 37335).address();
 		const CodeCheck::CallSites sites(REL::Module::get().base());
 		const auto offsets = VerifiedCallOffsets(REL::Module::get().version());
-		auto meleeOffset = offsets.melee;
-		if (!meleeOffset && REL::Module::IsAE()) {
-			// На других AE распознаем подготовку HitData независимо от текущей цели call.
-			constexpr auto candidate = 0x4A8;
-			constexpr std::uint8_t setup[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
-			if (std::memcmp(reinterpret_cast<const void*>(combatHit + candidate - sizeof(setup)), setup, sizeof(setup)) == 0 &&
-				CodeCheck::CallTarget(combatHit + candidate))
-				meleeOffset = candidate;
-		}
-		sites.WriteCall<Hit<0>>("melee", combatHit, hit, meleeOffset);
-		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit, offsets.projectile);
-		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit, offsets.projectileOther);
-		sites.WriteCall<Reflect>("reflect", combatHit, doDamage, offsets.reflect);
-		// Для поиска ванильного вызова граница нужна за пределами первого диапазона unwind.
-		sites.WriteCall<Damage<0>>("damage", doDamage, damage, offsets.damage, RELOCATION_ID(36346, 37336).address());
-		sites.WriteCall<Damage<1>>("hit damage", hit, damage, offsets.hitDamage);
-		const auto update = RELOCATION_ID(36357, 37348).address();
-		if (offsets.drowning) {
-			sites.WriteCall<Drowning>("drowning", update, doDamage, offsets.drowning);
-		} else if (const auto breath = sites.FindVanillaCall("drowning anchor", update, RELOCATION_ID(25898, 26480).address())) {
-			// Ищем DoDamage только сразу после расчета воздуха: второй вызов в Actor::Update про другой урон.
-			sites.WriteCall<Drowning>("drowning", breath + 5, doDamage, 0, breath + 0x30);
-		}
+		sites.WriteCall<Hit<0>>("melee", combatHit, hit, offsets.melee, CallContext::melee);
+		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit, offsets.projectile, CallContext::projectile);
+		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit, offsets.projectileOther, CallContext::projectileOther);
+		sites.WriteCall<Reflect>("reflect", combatHit, doDamage, offsets.reflect, CallContext::reflect);
+		// Запись здоровья в DoDamage лежит за пределами первого диапазона unwind.
+		sites.WriteCall<Damage<0>>("damage", doDamage, damage, offsets.damage, CallContext::damage, RELOCATION_ID(36346, 37336).address());
+		sites.WriteCall<Damage<1>>("hit damage", hit, damage, offsets.hitDamage, CallContext::hitDamage);
+		sites.WriteCall<Drowning>("drowning", RELOCATION_ID(36357, 37348).address(), doDamage, offsets.drowning, CallContext::drowning);
 		Modify<ValueModifierEffect>::Install();
 		Modify<DualValueModifierEffect>::Install();
 		Modify<PeakValueModifierEffect>::Install();

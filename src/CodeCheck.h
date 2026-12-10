@@ -4,7 +4,7 @@
 #include "PCH.h"
 #include <cstdint>
 #include <cstring>
-#include <optional>
+#include "CallContext.h"
 
 namespace CodeCheck
 {
@@ -22,26 +22,35 @@ namespace CodeCheck
 	public:
 		explicit CallSites(std::uintptr_t base) : base_(base) {}
 
-		static std::uintptr_t FindVanillaCall(const char* name, std::uintptr_t caller, std::uintptr_t callee, std::uintptr_t end = 0)
+		template <class Context>
+		static std::uintptr_t FindCall(const char* name, std::uintptr_t caller, Context, std::uintptr_t end = 0)
 		{
 			const auto size = CallRangeSize(caller, end);
 			if (!size) {
 				logger::warn("Floating Damage: {}: invalid call search range; hook skipped", name);
 				return 0;
 			}
-			const auto match = UniqueCall(caller, size, callee);
-			if (match && *match) return *match;
-			logger::warn("Floating Damage: {}: {} vanilla calls in memory and no verified offset; hook skipped",
-				name, match ? "no" : "multiple");
+			std::uintptr_t match{};
+			for (auto i = Context::before; i + 5 + Context::after <= size; ++i) {
+				const auto site = caller + i;
+				if (*reinterpret_cast<const std::uint8_t*>(site) != 0xE8 || !Context::Match(site)) continue;
+				if (match) {
+					logger::warn("Floating Damage: {}: ambiguous call context; hook skipped", name);
+					return 0;
+				}
+				match = site;
+			}
+			if (match) return match;
+			logger::warn("Floating Damage: {}: call context not found; hook skipped", name);
 			return 0;
 		}
 
 		// На проверенном смещении сохраняем прежнюю цель call, даже если она уже заменена.
-		template <class Hook>
+		template <class Hook, class Context>
 		void WriteCall(const char* name, std::uintptr_t caller, std::uintptr_t callee,
-			std::uintptr_t verifiedOffset, std::uintptr_t end = 0) const
+			std::uintptr_t verifiedOffset, Context context, std::uintptr_t end = 0) const
 		{
-			const auto site = verifiedOffset ? caller + verifiedOffset : FindVanillaCall(name, caller, callee, end);
+			const auto site = verifiedOffset ? caller + verifiedOffset : FindCall(name, caller, context, end);
 			if (!site) return;
 			const auto dst = CallTarget(site);
 			if (!dst) {
@@ -64,17 +73,6 @@ namespace CodeCheck
 				end = base + entry->EndAddress;
 			}
 			return end > caller && end - caller <= 0x4000 ? end - caller : 0;
-		}
-
-		static std::optional<std::uintptr_t> UniqueCall(std::uintptr_t caller, std::uintptr_t size, std::uintptr_t callee)
-		{
-			std::uintptr_t match{};
-			for (auto site = caller; site + 5 <= caller + size; ++site) {
-				if (CallTarget(site) != callee) continue;
-				if (match) return std::nullopt;
-				match = site;
-			}
-			return match;
 		}
 
 		std::uintptr_t base_;
