@@ -283,6 +283,23 @@ namespace Events
 				return original(target, amount, attacker, attack);
 			}
 		};
+
+		struct CallOffsets
+		{
+			std::uintptr_t melee, projectile, projectileOther, reflect, damage, hitDamage, drowning;
+		};
+
+		constexpr CallOffsets VerifiedCallOffsets(REL::Version version)
+		{
+			// Смещения внутри вызывающих функций, сверенные с кодом каждой версии.
+			if (version == REL::Version{ 1, 5, 97, 0 })
+				return { 0x3C0, 0x272, 0x3A3, 0x3DC, 0x11D, 0x601, 0x8A3 };
+			if (version == REL::Version{ 1, 6, 1170, 0 })
+				return { 0x4A8, 0x269, 0x392, 0x4C4, 0x151, 0x70C, 0x8EE };
+			if (version == REL::Version{ 1, 7, 104, 0 })
+				return { 0x4A8, 0x269, 0x3AA, 0x4C4, 0x151, 0x70C, 0x8FD };
+			return {};
+		}
 	}
 
 	void ClearHits()
@@ -298,33 +315,30 @@ namespace Events
 		const auto combatHit = RELOCATION_ID(37673, 38627).address();
 		const auto doDamage = RELOCATION_ID(36345, 37335).address();
 		const CodeCheck::CallSites sites(REL::Module::get().base());
-		// CombatHit → DoHitMe: lea rdx, [rsp + HitData]; mov rcx, rdi; call.
-		// Для других сборок AE подтверждаем раскладку по аргументам, даже если цель уже заменена.
-		const bool ae = REL::Module::IsAE();
-		const auto melee = combatHit + (ae ? 0x4A8 : 0x3C0);
-		constexpr std::uint8_t aeSetup[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
-		if (!ae || REL::Module::get().version() == REL::Version{ 1, 7, 104, 0 } ||
-			std::memcmp(reinterpret_cast<const void*>(melee - sizeof(aeSetup)), aeSetup, sizeof(aeSetup)) == 0)
-			sites.WriteCallAt<Hit<0>>("melee", melee, hit);
-		else
-			sites.WriteCall<Hit<0>>("melee", combatHit, hit);
-		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit);
-		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit);
-		sites.WriteCall<Reflect>("reflect", combatHit, doDamage);
-		// Запись здоровья в DoDamage лежит за пределами первого диапазона unwind.
-		const auto version = REL::Module::get().version();
-		struct HealthCallOffsets { std::uintptr_t damage, hit; };
-		const auto offsets = version == REL::Version{ 1, 5, 97, 0 } ? HealthCallOffsets{ 0x11D, 0x601 } :
-			version == REL::Version{ 1, 6, 1170, 0 } || version == REL::Version{ 1, 7, 104, 0 } ?
-				HealthCallOffsets{ 0x151, 0x70C } : HealthCallOffsets{};
-		sites.WriteCallInMemory<Damage<0>>("damage", doDamage, damage, offsets.damage, RELOCATION_ID(36346, 37336).address());
-		sites.WriteCallInMemory<Damage<1>>("hit damage", hit, damage, offsets.hit);
-		// После расчета урона от нехватки воздуха. Другой вызов DoDamage в Actor::Update — не утопление.
-		const auto breath = sites.FindCall(RELOCATION_ID(36357, 37348).address(), RELOCATION_ID(25898, 26480).address(), CodeCheck::Foreign::Skip);
-		if (breath)
-			sites.WriteCall<Drowning>("drowning", breath + 5, doDamage, breath + 0x30);
-		else
-			logger::warn("Floating Damage: drowning anchor unavailable; hook skipped");
+		const auto offsets = VerifiedCallOffsets(REL::Module::get().version());
+		auto meleeOffset = offsets.melee;
+		if (!meleeOffset && REL::Module::IsAE()) {
+			// На других AE распознаем подготовку HitData независимо от текущей цели call.
+			constexpr auto candidate = 0x4A8;
+			constexpr std::uint8_t setup[]{ 0x48, 0x8D, 0x54, 0x24, 0x50, 0x48, 0x8B, 0xCF };
+			if (std::memcmp(reinterpret_cast<const void*>(combatHit + candidate - sizeof(setup)), setup, sizeof(setup)) == 0 &&
+				CodeCheck::CallTarget(combatHit + candidate))
+				meleeOffset = candidate;
+		}
+		sites.WriteCall<Hit<0>>("melee", combatHit, hit, meleeOffset);
+		sites.WriteCall<Hit<1>>("projectile", RELOCATION_ID(42943, 44123).address(), hit, offsets.projectile);
+		sites.WriteCall<Hit<2>>("projectile2", RELOCATION_ID(43013, 44204).address(), hit, offsets.projectileOther);
+		sites.WriteCall<Reflect>("reflect", combatHit, doDamage, offsets.reflect);
+		// Для поиска ванильного вызова граница нужна за пределами первого диапазона unwind.
+		sites.WriteCall<Damage<0>>("damage", doDamage, damage, offsets.damage, RELOCATION_ID(36346, 37336).address());
+		sites.WriteCall<Damage<1>>("hit damage", hit, damage, offsets.hitDamage);
+		const auto update = RELOCATION_ID(36357, 37348).address();
+		if (offsets.drowning) {
+			sites.WriteCall<Drowning>("drowning", update, doDamage, offsets.drowning);
+		} else if (const auto breath = sites.FindVanillaCall("drowning anchor", update, RELOCATION_ID(25898, 26480).address())) {
+			// Ищем DoDamage только сразу после расчета воздуха: второй вызов в Actor::Update про другой урон.
+			sites.WriteCall<Drowning>("drowning", breath + 5, doDamage, 0, breath + 0x30);
+		}
 		Modify<ValueModifierEffect>::Install();
 		Modify<DualValueModifierEffect>::Install();
 		Modify<PeakValueModifierEffect>::Install();
